@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>MyFriendMatt</title>
+  <meta name="description" content="Official music website for MyFriendMatt: original music, DJ sets, and edits/remixes.">
+  <link rel="canonical" href="https://myfriendmatt.music/">
+
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+
+  <!-- Link previews (messages, social posts). The image address has to
+       be written in full, so it points at the live domain. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyFriendMatt">
+  <meta property="og:title" content="MyFriendMatt">
+  <meta property="og:description" content="Official music website for MyFriendMatt: original music, DJ sets, and edits/remixes.">
+  <meta property="og:url" content="https://myfriendmatt.music/">
+  <meta property="og:image" content="https://myfriendmatt.music/assets/social-card.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyFriendMatt. originals, dj sets, and edits.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Icons: lettering set in the site's own typeface and colours. -->
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://open.spotify.com">
+  <link rel="preload" href="assets/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+
+  <!-- Facts for search engines. Confirmed details only. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://myfriendmatt.music/#website",
+        "url": "https://myfriendmatt.music/",
+        "name": "MyFriendMatt",
+        "inLanguage": "en"
+      },
+      {
+        "@type": "MusicGroup",
+        "@id": "https://myfriendmatt.music/#artist",
+        "name": "MyFriendMatt",
+        "url": "https://myfriendmatt.music/"
+      },
+      {
+        "@type": "MusicRecording",
+        "name": "is the word",
+        "datePublished": "2026-09-18",
+        "url": "https://open.spotify.com/track/1tAsrH8ebSwaXN8CHkWWRo",
+        "byArtist": { "@id": "https://myfriendmatt.music/#artist" }
+      }
+    ]
+  }
+  </script>
+</head>
+
+<body>
+  <a class="skip-link" href="#music">skip to music</a>
+
+  <div class="page">
+
+    <!-- ============================== HEADER ============================== -->
+    <header class="site-header">
+      <h1 class="wordmark">MyFriendMatt</h1>
+
+      <nav class="site-nav" aria-label="sections">
+        <ul>
+          <li><a href="#music">music</a></li>
+          <li><a href="#about">about</a></li>
+        </ul>
+      </nav>
+
+      <p class="tagline">originals, dj sets, and edits.</p>
+    </header>
+
+    <main>
+
+      <!-- ============================== MUSIC ============================== -->
+      <section id="music" class="section" aria-labelledby="music-heading" tabindex="-1">
+        <h2 id="music-heading" class="section-heading">latest release</h2>
+        <h3 class="release-title">is the word</h3>
+        <p class="release-date"><time datetime="2026-09-18">September 18, 2026</time></p>
+
+        <!-- PLAYER CARDS
+             One <li class="card"> per player. With a single card there are no
+             arrows or dots; script.js adds them when a second card exists.
+             The first card's player is in the markup and loads straight away,
+             because it sits on the first screen. Any later card keeps its
+             player address in data-embed-src on its .frame, so it loads only
+             when the card is brought into view. Each card also carries a plain
+             link that works without the player. -->
+        <div class="players" data-carousel>
+          <ul class="cards">
+            <li class="card">
+              <p class="card-label">originals on Spotify</p>
+              <div class="frame" style="--frame-height: 352px">
+                <iframe
+                  title="Spotify player: is the word by MyFriendMatt"
+                  src="https://open.spotify.com/embed/track/1tAsrH8ebSwaXN8CHkWWRo"
+                  height="352" allowfullscreen
+                  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+              </div>
+              <p class="card-link"><a href="https://open.spotify.com/track/1tAsrH8ebSwaXN8CHkWWRo">listen on Spotify</a></p>
+            </li>
+          </ul>
+          <div class="carousel-controls" hidden></div>
+        </div>
+
+        <!-- CATEGORY LINKS: none are confirmed yet, so this block is empty. -->
+
+      </section>
+
+      <!-- ============================== ABOUT ============================== -->
+      <section id="about" class="section" aria-labelledby="about-heading" tabindex="-1">
+        <h2 id="about-heading" class="section-heading">about</h2>
+        <p class="prose">i&rsquo;m matt. i make music with synthesizers, samplers, and a live hardware setup.</p>
+      </section>
+
+      <!-- CONTACT: added here, with its navigation link, once the public
+           email address is confirmed. -->
+
+    </main>
+
+    <!-- ============================== FOOTER ============================== -->
+    <footer class="site-footer">
+      <ul class="footer-credits">
+        <li>&copy; 2026 MyFriendMatt</li>
+        <li class="footer-label">StratoSonic</li>
+        <li><a href="https://mattmazz.com/">mattmazz.com</a></li>
+      </ul>
+      <p class="footer-note">this site sets no cookies and runs no analytics. embedded players load from the platforms named on them, under those platforms&rsquo; own privacy practices.</p>
+    </footer>
+
+  </div>
+</body>
+</html>

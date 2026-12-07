@@ -1,0 +1,571 @@
+/* ==========================================================================
+   MyFriendMatt - styles
+   Plain CSS, no build step. All content lives in index.html.
+   Sections: 1 tokens  2 fonts  3 base  4 header  5 sections  6 players
+             7 category links  8 contact  9 footer  10 hover
+             11 reduced motion  12 more contrast  13 forced colours
+   ========================================================================== */
+
+
+/* 1. Tokens ---------------------------------------------------------------
+   The colour, type and spacing values below are preview choices. Change
+   them here and nowhere else. */
+
+:root {
+  --black: #000000;   /* page background */
+  --bone:  #ece4d2;   /* primary text */
+  --dust:  #a69c88;   /* secondary text, ring outlines */
+  --amber: #e2a24a;   /* focus, hover, selected dot */
+  --smoke: #7d7464;   /* idle dots, disabled arrows */
+  --umber: #2c2620;   /* hairlines */
+  --panel: #15120e;   /* placeholder behind a player while it loads */
+
+  --font: "Space Grotesk", "Space Grotesk Fallback Arial", "Space Grotesk Fallback Roboto",
+          "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  --page-width: 46rem;
+  --gutter: clamp(1.25rem, 5vw, 2.5rem);
+  --gap-section: clamp(3.5rem, 9vw, 5.5rem);
+
+  --ease: 150ms ease-out;
+}
+
+
+/* 2. Fonts ----------------------------------------------------------------
+   Space Grotesk, SIL Open Font License 1.1. Licence: assets/fonts/OFL.txt */
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("assets/fonts/space-grotesk-latin-wght-normal.woff2") format("woff2");
+}
+
+/* Stand-ins shown for the instant before Space Grotesk arrives. They are
+   the visitor's own Arial or Roboto, resized to Space Grotesk's
+   proportions so the text does not jump when the real font takes over. */
+
+@font-face {
+  font-family: "Space Grotesk Fallback Arial";
+  src: local("Arial"), local("ArialMT");
+  ascent-override: 89.7072%;
+  descent-override: 26.6204%;
+  line-gap-override: 0%;
+  size-adjust: 109.6903%;
+}
+
+@font-face {
+  font-family: "Space Grotesk Fallback Roboto";
+  src: local("Roboto Regular"), local("Roboto-Regular"), local("Roboto");
+  ascent-override: 89.5106%;
+  descent-override: 26.5621%;
+  line-gap-override: 0%;
+  size-adjust: 109.9311%;
+}
+
+
+/* 3. Base ----------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--black);
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--black);
+  color: var(--bone);
+  font-family: var(--font);
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+::selection {
+  background-color: var(--amber);
+  color: var(--black);
+}
+
+a {
+  color: var(--bone);
+  text-decoration-line: underline;
+  text-decoration-color: var(--dust);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: color var(--ease), text-decoration-color var(--ease);
+}
+
+a:focus-visible,
+button:focus-visible,
+.cards:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+
+/* sections receive focus when reached from the navigation; no ring needed */
+.section:focus {
+  outline: none;
+}
+
+.page {
+  width: 100%;
+  max-width: calc(var(--page-width) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 10;
+  padding: 0.5rem 0.875rem;
+  background-color: var(--bone);
+  color: var(--black);
+  font-size: 1rem;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+
+/* 4. Header --------------------------------------------------------------- */
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 2rem;
+  row-gap: 0.5rem;
+  padding-top: clamp(1.5rem, 5vw, 2.75rem);
+}
+
+.wordmark {
+  /* the floor is capped by the screen width, so the name still fits on a
+     phone when the visitor has enlarged their text */
+  font-size: clamp(min(2.5rem, 12.5vw), 10.5vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.site-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.5rem;
+}
+
+.site-nav a {
+  display: inline-block;
+  padding: 0.5rem 0;
+  font-size: 1rem;
+  text-decoration-color: transparent;
+}
+
+.tagline {
+  flex-basis: 100%;
+  color: var(--dust);
+  font-size: clamp(1.125rem, 3vw, 1.375rem);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+
+/* 5. Sections ------------------------------------------------------------- */
+
+.section {
+  margin-top: var(--gap-section);
+  scroll-margin-top: 1.5rem;
+}
+
+.site-header + main > .section:first-child {
+  margin-top: clamp(2.25rem, 6vw, 3.5rem);
+}
+
+.section-heading {
+  margin-bottom: 0.75rem;
+  color: var(--dust);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.release-title {
+  font-size: clamp(2.25rem, 8vw, 3.5rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.release-date {
+  margin-top: 0.5rem;
+  color: var(--dust);
+  font-size: 1rem;
+}
+
+.prose {
+  max-width: 34rem;
+  font-size: clamp(1.25rem, 3.4vw, 1.5rem);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+
+/* 6. Players -------------------------------------------------------------- */
+
+.players {
+  margin-top: 1.5rem;
+}
+
+/* The list is the horizontal scroller. With one card nothing overflows. */
+.cards {
+  position: relative;
+  display: flex;
+  column-gap: 1rem;
+  align-items: flex-start;
+  /* the padding keeps focus rings from being clipped by the scroller;
+     the negative margin puts the cards back on the page edge */
+  margin: -0.375rem;
+  padding: 0.375rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-padding-inline: 0.375rem;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.cards::-webkit-scrollbar {
+  display: none;
+}
+
+.card {
+  flex: 1 0 88%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.card-label {
+  margin-bottom: 0.5rem;
+  color: var(--dust);
+  font-size: 0.875rem;
+}
+
+/* a lone card needs no caption: the heading above already names it */
+.card:only-child .card-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* the frame reserves the player's height before it loads */
+.frame {
+  width: 100%;
+  height: var(--frame-height, 352px);
+  overflow: hidden;
+  border-radius: 12px;
+  background-color: var(--panel);
+}
+
+.frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.card-link {
+  margin-top: 0.75rem;
+  font-size: 1rem;
+}
+
+.card-link a {
+  display: inline-block;
+  padding: 0.375rem 0;
+}
+
+/* arrows and dots: script.js fills this in when there are two or more cards */
+.carousel-controls {
+  display: flex;
+  align-items: center;
+  margin: 0.5rem 0 0 -0.75rem;
+}
+
+.carousel-controls[hidden] {
+  display: none;
+}
+
+.carousel-controls button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--bone);
+  font: inherit;
+  cursor: pointer;
+}
+
+.carousel-arrow {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  transition: color var(--ease);
+}
+
+.carousel-arrow:disabled {
+  color: var(--smoke);
+  cursor: default;
+}
+
+.carousel-arrow svg {
+  display: block;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.carousel-dot {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 2.75rem;
+}
+
+.carousel-dot::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--smoke);
+  transition: background-color var(--ease);
+}
+
+.carousel-dot[aria-current="true"]::before {
+  background-color: var(--amber);
+}
+
+
+/* 7. Category links ------------------------------------------------------- */
+
+.categories {
+  margin-top: 2.5rem;
+}
+
+.categories ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
+  row-gap: 1.25rem;
+  margin-left: -0.5rem;
+}
+
+.categories a {
+  display: block;
+  width: 5.5rem;
+  color: var(--bone);
+  font-size: 0.875rem;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+}
+
+.ring {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin: 0 auto 0.5rem;
+  overflow: hidden;
+  border: 1px solid var(--dust);
+  border-radius: 50%;
+  background-color: var(--black);
+  transition: border-color var(--ease);
+}
+
+/* supplied artwork fills the ring */
+.ring img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* neutral lettering used until artwork is supplied */
+.ring-text {
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.categories a:focus-visible {
+  outline: none;
+}
+
+.categories a:focus-visible .ring {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+
+
+/* 8. Contact -------------------------------------------------------------- */
+
+.contact-line {
+  color: var(--dust);
+  font-size: 1rem;
+}
+
+.contact-email {
+  display: inline-block;
+  margin-top: 0.25rem;
+  padding: 0.375rem 0;
+  font-size: clamp(1.25rem, 3.4vw, 1.5rem);
+  overflow-wrap: anywhere;
+}
+
+
+/* 9. Footer --------------------------------------------------------------- */
+
+.site-footer {
+  margin-top: var(--gap-section);
+  padding: 1.25rem 0 2.5rem;
+  border-top: 1px solid var(--umber);
+  font-size: 0.875rem;
+}
+
+.footer-credits {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.5rem;
+  row-gap: 0.25rem;
+  align-items: baseline;
+}
+
+.footer-credits a {
+  display: inline-block;
+  padding: 0.25rem 0;
+}
+
+.footer-label {
+  color: var(--dust);
+}
+
+.footer-note {
+  max-width: 34rem;
+  margin-top: 0.75rem;
+  color: var(--dust);
+  text-wrap: pretty;
+}
+
+
+/* 10. Hover ---------------------------------------------------------------
+   Only for devices that really hover, so nothing stays lit after a tap. */
+
+@media (hover: hover) {
+  a:hover {
+    color: var(--amber);
+    text-decoration-color: var(--amber);
+  }
+
+  .skip-link:hover {
+    color: var(--black);
+  }
+
+  .site-nav a:hover {
+    text-decoration-color: var(--amber);
+  }
+
+  .carousel-arrow:hover:not(:disabled) {
+    color: var(--amber);
+  }
+
+  .categories a:hover {
+    color: var(--amber);
+  }
+
+  .categories a:hover .ring {
+    border-color: var(--amber);
+  }
+}
+
+
+/* 11. Reduced motion ------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* 12. More contrast -------------------------------------------------------
+   For visitors whose system asks for stronger contrast. */
+
+@media (prefers-contrast: more) {
+  :root {
+    --dust: #d9d0bd;
+    --smoke: #a69c88;
+    --umber: #7d7464;
+  }
+}
+
+
+/* 13. Forced colours ------------------------------------------------------
+   Windows contrast themes strip background colours, which is what the dots
+   are drawn with. Draw them with borders there instead. */
+
+@media (forced-colors: active) {
+  .carousel-dot::before {
+    width: 0;
+    height: 0;
+    border: 0.25rem solid ButtonText;
+    background: none;
+  }
+
+  .carousel-dot[aria-current="true"]::before {
+    border-color: Highlight;
+  }
+
+  .frame {
+    border: 1px solid CanvasText;
+  }
+}
