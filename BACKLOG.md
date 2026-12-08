@@ -7,6 +7,8 @@ Status: proposed for future development; implementation not authorized by this d
 ## High priority
 
 ### MFM-01 — Multi-platform listening carousel
+- Status: tinted visual prototype selected and saved for future development; production implementation pending separate approval.
+- Prototype: [v5-theme.1 (tinted by default)](docs/proposals/MFM-01-listening-carousel/listening-carousel-v5-theme-1.html); [v5 baseline](docs/proposals/MFM-01-listening-carousel/listening-carousel-v5.html); [version history](docs/proposals/MFM-01-listening-carousel/CAROUSEL-CHANGELOG.md); [v4-to-v5 patch](docs/proposals/MFM-01-listening-carousel/carousel-v4-to-v5.patch).
 - [ ] Evaluate expanding the existing user-controlled carousel across Spotify, Apple Music, SoundCloud, Mixcloud, YouTube, YouTube Music and Bandcamp.
 - [ ] Match content to each platform: original releases, DJ sets, edits/remixes, experiments, performances and videos.
 - [ ] Provide manual swipe, keyboard-accessible controls, visible indicators and direct platform links.

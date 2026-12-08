@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<!-- myfriendmatt listening carousel | version 5 | 2026-12-07 | history: CAROUSEL-CHANGELOG.md -->
+<html lang="en" data-version="5">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>myfriendmatt carousel test</title>
+<meta name="description" content="A prototype music-site page for myfriendmatt with a sideways, swipeable listening carousel of seven cards: Spotify, Apple Music, SoundCloud, Mixcloud, YouTube, YouTube Music and Bandcamp. Each card loads that service's embedded player only when its Load button is pressed, keeps a direct link to the platform, and never autoplays or rotates on its own. Dark, single-theme mock website with a media slider and lazy-loaded embeds.">
+<style>
+:root{
+  /* layout: one column; the carousel is the page. Full-bleed scroll-snap track, one centred card per service, the next card always peeking in. Single dark theme by choice. */
+  --ink:#15131d; --panel:#201d2d; --line:#38334f; --paper:#f2ede6; --dim:#a69fb8; --hot:#ff7a45;
+  --display:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  --body:system-ui,-apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --card:min(640px,78vw);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--ink)}
+body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.5 var(--body)}
+:focus-visible{outline:2px solid var(--paper);outline-offset:3px}
+.wrap{max-width:816px;margin-inline:auto;padding-inline:28px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:22px}
+.mark{font:600 18px/1 var(--display);letter-spacing:-.02em}
+.mark b{color:var(--hot);font-weight:600}
+.chip{font:500 11px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:6px 10px;white-space:nowrap}
+</style>
+<header class="wrap top">
+  <span class="mark">myfriendmatt<b>_</b></span>
+  <span class="chip">carousel prototype &middot; v5</span>
+</header>
+
+<style>
+.intro{padding-block:22px 18px}
+.intro h1{margin:0;font:600 clamp(26px,5vw,40px)/1.08 var(--display);letter-spacing:-.03em;text-wrap:balance}
+.intro p{margin:12px 0 0;color:var(--dim);max-width:58ch}
+kbd{font:500 12px/1 var(--display);border:1px solid var(--line);border-radius:5px;padding:2px 6px;color:var(--paper)}
+</style>
+<section class="wrap intro">
+  <h1>Listen here, on the service you use.</h1>
+  <p>Seven services in one row. A player loads only when you press its Load button, and one runs at a time. Swipe, use the arrows, or press <kbd>&larr;</kbd> <kbd>&rarr;</kbd>.</p>
+</section>
+
+<style>
+.track{position:relative;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px calc((100% - var(--card))/2) 18px;scrollbar-width:none;overscroll-behavior-x:contain}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 var(--card);min-width:0;scroll-snap-align:center;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;opacity:.45;transition:opacity .25s}
+.slide.is-on{opacity:1}
+.head{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;padding:16px 20px 14px}
+.src{display:flex;align-items:center;gap:8px;margin:0;font:600 13px/1.2 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--hue)}
+.src::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--hue)}
+.what{margin:0 0 0 auto;font-size:13px;color:var(--dim)}
+.stage{position:relative;height:352px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;background:
+  radial-gradient(circle at var(--sx,24%) var(--sy,26%),color-mix(in oklab,var(--hue) 82%,white) 0 9%,transparent 9.4%),
+  repeating-radial-gradient(circle at var(--rx,78%) var(--ry,84%),transparent 0 11px,color-mix(in oklab,var(--hue) 55%,transparent) 11px 12px),
+  linear-gradient(155deg,color-mix(in oklab,var(--hue) 40%,var(--ink)),var(--ink) 78%)}
+.stage.live{padding:0;background:#0d0c13}
+.stage.live .load,.stage.live .hint{display:none}
+.stage iframe{display:block;width:100%;border:0}
+.load{display:inline-flex;align-items:center;gap:10px;font:600 15px/1 var(--body);color:var(--ink);background:var(--hue);text-decoration:none;border:0;border-radius:999px;padding:14px 20px 14px 17px;cursor:pointer}
+.load::before{content:"";border-left:11px solid var(--ink);border-block:7px solid transparent}
+.load:hover{filter:brightness(1.1)}
+.hint{margin:0;max-width:34ch;font-size:13px;color:var(--paper);background:color-mix(in oklab,var(--ink) 78%,transparent);border-radius:8px;padding:6px 10px}
+.hint.blocked{border:1px dashed var(--hue)}
+.foot{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:14px 20px 16px;font-size:13px}
+.sample{color:var(--dim);min-width:0;overflow-wrap:anywhere}
+.stop{font:500 13px/1 var(--body);color:var(--paper);background:none;border:1px solid var(--line);border-radius:999px;padding:7px 11px;cursor:pointer}
+.stop[hidden]{display:none}
+.out{margin-left:auto;color:var(--paper);font-weight:600;text-underline-offset:3px;white-space:nowrap}
+.out:hover{color:var(--hue)}
+@media (max-width:520px){.stage{height:300px}.what{margin-left:0;flex-basis:100%}}
+</style>
+<section aria-roledescription="carousel" aria-label="Listening carousel">
+  <div class="track" id="track" tabindex="0">
+
+    <article class="slide is-on" style="--hue:#3ddc8c" role="group" aria-roledescription="slide" aria-label="1 of 7, Spotify"
+      data-name="Spotify" data-h="352" data-embed="https://open.spotify.com/embed/track/1tAsrH8ebSwaXN8CHkWWRo">
+      <header class="head"><p class="src">Spotify</p><p class="what">Original releases, playlists</p></header>
+      <div class="stage">
+        <button class="load" type="button">Load Spotify player</button>
+        <p class="hint">Nothing is requested from Spotify until you press this.</p>
+      </div>
+      <footer class="foot">
+        <span class="sample">MyFriendMatt: is the word</span>
+        <button class="stop" type="button" hidden>Close player</button>
+        <a class="out" href="https://open.spotify.com/track/1tAsrH8ebSwaXN8CHkWWRo" target="_blank" rel="noopener">Open on Spotify &nearr;</a>
+      </footer>
+    </article>
+
+    <article class="slide" style="--hue:#ff6b8f;--sx:74%;--sy:24%;--rx:20%;--ry:86%" role="group" aria-roledescription="slide" aria-label="2 of 7, Apple Music"
+      data-name="Apple Music" data-h="175" data-embed="https://embed.music.apple.com/us/album/is-the-word/6813538119?i=6813538124">
+      <header class="head"><p class="src">Apple Music</p><p class="what">Original releases, playlists</p></header>
+      <div class="stage">
+        <button class="load" type="button">Load Apple Music player</button>
+        <p class="hint">Nothing is requested from Apple Music until you press this.</p>
+      </div>
+      <footer class="foot">
+        <span class="sample">MyFriendMatt: is the word</span>
+        <button class="stop" type="button" hidden>Close player</button>
+        <a class="out" href="https://music.apple.com/us/album/is-the-word/6813538119?i=6813538124" target="_blank" rel="noopener">Open on Apple Music &nearr;</a>
+      </footer>
+    </article>
+
+    <article class="slide" style="--hue:#ff9233;--sx:50%;--sy:18%;--rx:50%;--ry:100%" role="group" aria-roledescription="slide" aria-label="3 of 7, SoundCloud"
+      data-name="SoundCloud" data-h="352" data-embed="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/myfriendmatt/4u4me01&amp;color=%23ff9233&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;show_user=true&amp;show_reposts=false&amp;show_teaser=false&amp;visual=true">
+      <header class="head"><p class="src">SoundCloud</p><p class="what">DJ sets, experiments, remixes</p></header>
+      <div class="stage">
+        <button class="load" type="button">Load SoundCloud player</button>
+        <p class="hint">Nothing is requested from SoundCloud until you press this.</p>
+      </div>
+      <footer class="foot">
+        <span class="sample">MyFriendMatt: 14u14me.mix01_oct2025</span>
+        <button class="stop" type="button" hidden>Close player</button>
+        <a class="out" href="https://soundcloud.com/myfriendmatt/4u4me01?in=myfriendmatt/sets/one-for-you-one-for-me-mixes" target="_blank" rel="noopener">Open on SoundCloud &nearr;</a>
+      </footer>
+    </article>
+
+    <article class="slide" style="--hue:#8f8cff;--sx:22%;--sy:74%;--rx:80%;--ry:16%" role="group" aria-roledescription="slide" aria-label="4 of 7, Mixcloud"
+      data-name="Mixcloud" data-h="120" data-embed="https://www.mixcloud.com/widget/iframe/?hide_cover=1&amp;feed=%2Fmyfriendmatt%2Fclbevl-mix-live-2025-0913%2F">
+      <header class="head"><p class="src">Mixcloud</p><p class="what">DJ sets, radio shows</p></header>
+      <div class="stage">
+        <button class="load" type="button">Load Mixcloud player</button>
+        <p class="hint">Nothing is requested from Mixcloud until you press this.</p>
+      </div>
+      <footer class="foot">
+        <span class="sample">MyFriendMatt: CLBEVL (Club Evil 2025 09.13 Live Mix)</span>
+        <button class="stop" type="button" hidden>Close player</button>
+        <a class="out" href="https://www.mixcloud.com/myfriendmatt/clbevl-mix-live-2025-0913/" target="_blank" rel="noopener">Open on Mixcloud &nearr;</a>
+      </footer>
+    </article>
+
+    <article class="slide" style="--hue:#ff5f57;--sx:76%;--sy:70%;--rx:18%;--ry:14%" role="group" aria-roledescription="slide" aria-label="5 of 7, YouTube"
+      data-name="YouTube" data-h="352" data-web="1" data-embed="https://www.youtube-nocookie.com/embed/NCstQJCqYr0">
+      <header class="head"><p class="src">YouTube</p><p class="what">Performances, music videos</p></header>
+      <div class="stage">
+        <button class="load" type="button">Load YouTube player</button>
+        <p class="hint">Nothing is requested from YouTube until you press this.</p>
+      </div>
+      <footer class="foot">
+        <span class="sample">MyFriendMatt: Samurai Jack remix</span>
+        <button class="stop" type="button" hidden>Close player</button>
+        <a class="out" href="https://youtu.be/NCstQJCqYr0" target="_blank" rel="noopener">Open on YouTube &nearr;</a>
+      </footer>
+    </article>
+
+    <article class="slide" style="--hue:#f4c84a;--sx:30%;--sy:22%;--rx:66%;--ry:92%" role="group" aria-roledescription="slide" aria-label="6 of 7, YouTube Music"
+      data-name="YouTube Music" data-h="352" data-web="1" data-embed="https://www.youtube-nocookie.com/embed/ftLulnV5TnA">
+      <header class="head"><p class="src">YouTube Music</p><p class="what">Official releases</p></header>
+      <div class="stage">
+        <button class="load" type="button">Load YouTube player</button>
+        <p class="hint">Uses the standard YouTube player. Nothing is requested until you press this.</p>
+      </div>
+      <footer class="foot">
+        <span class="sample">MyFriendMatt: firebb</span>
+        <button class="stop" type="button" hidden>Close player</button>
+        <a class="out" href="https://music.youtube.com/watch?v=ftLulnV5TnA" target="_blank" rel="noopener">Open on YouTube Music &nearr;</a>
+      </footer>
+    </article>
+
+    <article class="slide" style="--hue:#4fd1d9;--sx:66%;--sy:30%;--rx:14%;--ry:90%" role="group" aria-roledescription="slide" aria-label="7 of 7, Bandcamp"
+      data-name="Bandcamp" data-h="120" data-embed="https://bandcamp.com/EmbeddedPlayer/track=1557015491/size=large/bgcol=333333/linkcol=ffffff/tracklist=false/artwork=small/transparent=true/">
+      <header class="head"><p class="src">Bandcamp</p><p class="what">Releases, edits, downloads</p></header>
+      <div class="stage">
+        <button class="load" type="button">Load Bandcamp player</button>
+        <p class="hint">Nothing is requested from Bandcamp until you press this.</p>
+      </div>
+      <footer class="foot">
+        <span class="sample">MyFriendMatt: Hold Me Controller</span>
+        <button class="stop" type="button" hidden>Close player</button>
+        <a class="out" href="https://myfriendmatt.bandcamp.com/track/hold-me-controller-myfriendmatt" target="_blank" rel="noopener">Open on Bandcamp &nearr;</a>
+      </footer>
+    </article>
+
+  </div>
+</section>
+
+<style>
+.ctl{display:flex;align-items:center;gap:10px;padding-block:4px 8px}
+.dots{display:flex;flex-wrap:wrap;gap:8px;flex:1;min-width:0;list-style:none;margin:0;padding:0}
+.dots button{display:inline-flex;align-items:center;gap:8px;font:500 13px/1 var(--body);color:var(--dim);background:none;border:1px solid var(--line);border-radius:999px;padding:9px 12px;cursor:pointer}
+.dots button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--hue)}
+.dots button:hover{color:var(--paper)}
+.dots button[aria-current="true"]{color:var(--ink);background:var(--hue);border-color:var(--hue)}
+.dots button[aria-current="true"]::before{background:var(--ink)}
+.count{font:500 13px/1 var(--display);color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.nav{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--paper);font:500 18px/1 var(--display);cursor:pointer}
+.nav:hover:not(:disabled){border-color:var(--paper)}
+.nav:disabled{opacity:.35;cursor:default}
+@media (max-width:700px){.dots span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.dots button{padding:10px}}
+</style>
+<div class="wrap ctl">
+  <ol class="dots">
+    <li><button type="button" style="--hue:#3ddc8c" aria-current="true" aria-label="Go to card 1, Spotify"><span>Spotify</span></button></li>
+    <li><button type="button" style="--hue:#ff6b8f" aria-current="false" aria-label="Go to card 2, Apple Music"><span>Apple Music</span></button></li>
+    <li><button type="button" style="--hue:#ff9233" aria-current="false" aria-label="Go to card 3, SoundCloud"><span>SoundCloud</span></button></li>
+    <li><button type="button" style="--hue:#8f8cff" aria-current="false" aria-label="Go to card 4, Mixcloud"><span>Mixcloud</span></button></li>
+    <li><button type="button" style="--hue:#ff5f57" aria-current="false" aria-label="Go to card 5, YouTube"><span>YouTube</span></button></li>
+    <li><button type="button" style="--hue:#f4c84a" aria-current="false" aria-label="Go to card 6, YouTube Music"><span>YouTube Music</span></button></li>
+    <li><button type="button" style="--hue:#4fd1d9" aria-current="false" aria-label="Go to card 7, Bandcamp"><span>Bandcamp</span></button></li>
+  </ol>
+  <span class="count" id="count" aria-live="polite">1 / 7</span>
+  <button class="nav" id="prev" type="button" aria-label="Previous card" disabled>&larr;</button>
+  <button class="nav" id="next" type="button" aria-label="Next card">&rarr;</button>
+</div>
+
+<style>
+.note{padding-block:18px 40px}
+.note p{margin:0;max-width:65ch;font-size:13px;color:var(--dim);border-top:1px solid var(--line);padding-top:14px}
+</style>
+<footer class="wrap note">
+  <p>Prototype. All seven cards use MyFriendMatt links. Players require a supported web browser and an internet connection.</p>
+</footer>
+
+<script>
+(() => {
+  const track = document.getElementById('track');
+  const slides = [...track.querySelectorAll('.slide')];
+  const dots = [...document.querySelectorAll('.dots button')];
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  const count = document.getElementById('count');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let at = 0, lock = -1, timer = 0, tick = 0, live = null;
+
+  /* ---- carousel: manual only, no timers that move it ---- */
+  const show = n => {
+    at = n;
+    slides.forEach((s, k) => s.classList.toggle('is-on', k === n));
+    dots.forEach((d, k) => d.setAttribute('aria-current', k === n ? 'true' : 'false'));
+    prev.disabled = n === 0;
+    next.disabled = n === slides.length - 1;
+    count.textContent = (n + 1) + ' / ' + slides.length;
+  };
+
+  const go = (n, jump) => {
+    n = Math.max(0, Math.min(slides.length - 1, n));
+    const s = slides[n];
+    lock = n;
+    clearTimeout(timer);
+    timer = setTimeout(() => { lock = -1; }, 800);
+    track.scrollTo({ left: s.offsetLeft - (track.clientWidth - s.offsetWidth) / 2, behavior: jump || calm.matches ? 'auto' : 'smooth' });
+    show(n);
+  };
+
+  track.addEventListener('scroll', () => {
+    if (tick) return;
+    tick = requestAnimationFrame(() => {
+      tick = 0;
+      const mid = track.scrollLeft + track.clientWidth / 2;
+      let best = 0, gap = Infinity;
+      slides.forEach((s, k) => {
+        const d = Math.abs(s.offsetLeft + s.offsetWidth / 2 - mid);
+        if (d < gap) { gap = d; best = k; }
+      });
+      if (lock > -1) { if (best === lock) lock = -1; return; }
+      if (best !== at) show(best);
+    });
+  }, { passive: true });
+
+  prev.addEventListener('click', () => go(at - 1));
+  next.addEventListener('click', () => go(at + 1));
+  dots.forEach((d, k) => d.addEventListener('click', () => go(k)));
+  document.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(at - 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(at + 1); }
+  });
+  addEventListener('resize', () => go(at, true));
+
+  /* ---- players: built on demand, one at a time, never autoplayed ---- */
+  const WAIT = 15000;                           /* ms to wait for a player before giving up */
+  const fromDisk = location.protocol === 'file:';
+  let wait = 0;
+
+  const say = (slide, text) => {
+    const hint = slide.querySelector('.hint');
+    hint.textContent = text;
+    hint.classList.add('blocked');
+  };
+
+  const rest = slide => {
+    if (slide.dataset.linkOnly) return;
+    const hint = slide.querySelector('.hint');
+    hint.textContent = hint.dataset.rest;
+    hint.classList.remove('blocked');
+  };
+
+  /* A card whose player cannot run here keeps working as a plain link to the platform. */
+  const linkOnly = (slide, text) => {
+    if (slide.dataset.linkOnly) return;
+    slide.dataset.linkOnly = '1';
+    const btn = slide.querySelector('.load');
+    const out = slide.querySelector('a.out');
+    if (out) {
+      const a = document.createElement('a');
+      a.className = 'load';
+      a.href = out.href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = 'Open on ' + slide.dataset.name;
+      btn.replaceWith(a);
+    } else {
+      btn.disabled = true;
+      btn.style.opacity = '.5';
+      btn.style.cursor = 'default';
+    }
+    say(slide, text);
+  };
+
+  const unload = slide => {
+    if (!slide) return;
+    clearTimeout(wait);
+    const stage = slide.querySelector('.stage');
+    const frame = stage.querySelector('iframe');
+    if (frame) frame.remove();
+    stage.classList.remove('live');
+    slide.querySelector('.stop').hidden = true;
+    if (live === slide) live = null;
+  };
+
+  const load = slide => {
+    if (slide.dataset.linkOnly) return;
+    const name = slide.dataset.name;
+    if (navigator.onLine === false) {
+      say(slide, 'You appear to be offline. The ' + name + ' player needs a connection.');
+      return;
+    }
+    if (live && live !== slide) { const old = live; unload(old); rest(old); }
+    rest(slide);
+    const stage = slide.querySelector('.stage');
+    const frame = document.createElement('iframe');
+    frame.title = name + ' player';
+    frame.height = slide.dataset.h;
+    frame.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    clearTimeout(wait);
+    frame.addEventListener('load', () => clearTimeout(wait), { once: true });
+    wait = setTimeout(() => {
+      if (live !== slide) return;
+      unload(slide);
+      say(slide, 'The ' + name + ' player did not respond. Try again, or use the direct link below.');
+    }, WAIT);
+    frame.src = slide.dataset.embed;
+    stage.classList.add('live');
+    stage.appendChild(frame);
+    slide.querySelector('.stop').hidden = false;
+    live = slide;
+  };
+
+  slides.forEach(slide => {
+    const name = slide.dataset.name;
+    const hint = slide.querySelector('.hint');
+    hint.dataset.rest = hint.textContent;
+    slide.querySelector('.load').addEventListener('click', () => load(slide));
+    slide.querySelector('.stop').addEventListener('click', () => { unload(slide); rest(slide); });
+    if (!slide.dataset.embed) {
+      linkOnly(slide, 'No ' + name + ' player is set for this card yet.');
+    } else if (fromDisk && slide.dataset.web) {
+      linkOnly(slide, name + ' only plays from a web address, not from a file opened on your computer. It will load here once the page is online.');
+    }
+  });
+
+  /* Some preview panes refuse iframes from other sites. Every card falls back to its link. */
+  document.addEventListener('securitypolicyviolation', e => {
+    const rule = e.effectiveDirective || e.violatedDirective || '';
+    if (!live || !/frame-src|child-src|default-src/.test(rule)) return;
+    unload(live);
+    slides.forEach(s => linkOnly(s, 'This preview blocks embedded players. Open the page in a browser to play ' + s.dataset.name + ' here.'));
+  });
+
+  show(0);
+})();
+</script>
+</body>
+</html>
