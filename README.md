@@ -9,7 +9,7 @@ The website is designed for GitHub Pages, published from /docs on the main branc
 Structure
 - docs/: website source and deployed assets.
 - media/: approved public source assets and licensing records, where applicable.
-- AGENTS.md: repository contribution and change-control requirements.
+- ITSJUSTME.md: repository contribution and change-control requirements.
 Standards
 Responsive layouts, keyboard-accessible controls, reduced-motion support, user-initiated playback and accessible text contrast are development requirements. Third-party media embeds and fonts must comply with their respective licenses and terms. No analytics are included in the initial release.
 Contributions

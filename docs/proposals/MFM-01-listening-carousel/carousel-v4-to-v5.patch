@@ -1,0 +1,160 @@
+--- a/myfriendmatt-listening-carousel.html
++++ b/myfriendmatt-listening-carousel.html
+@@ -1,5 +1,6 @@
+ <!DOCTYPE html>
+-<html lang="en">
++<!-- myfriendmatt listening carousel | version 5 | 2026-12-07 | history: CAROUSEL-CHANGELOG.md -->
++<html lang="en" data-version="5">
+ <head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+@@ -32,7 +33,7 @@
+ </style>
+ <header class="wrap top">
+   <span class="mark">myfriendmatt<b>_</b></span>
+-  <span class="chip">carousel prototype</span>
++  <span class="chip">carousel prototype &middot; v5</span>
+ </header>
+ 
+ <style>
+@@ -62,7 +63,7 @@
+ .stage.live{padding:0;background:#0d0c13}
+ .stage.live .load,.stage.live .hint{display:none}
+ .stage iframe{display:block;width:100%;border:0}
+-.load{display:inline-flex;align-items:center;gap:10px;font:600 15px/1 var(--body);color:var(--ink);background:var(--hue);border:0;border-radius:999px;padding:14px 20px 14px 17px;cursor:pointer}
++.load{display:inline-flex;align-items:center;gap:10px;font:600 15px/1 var(--body);color:var(--ink);background:var(--hue);text-decoration:none;border:0;border-radius:999px;padding:14px 20px 14px 17px;cursor:pointer}
+ .load::before{content:"";border-left:11px solid var(--ink);border-block:7px solid transparent}
+ .load:hover{filter:brightness(1.1)}
+ .hint{margin:0;max-width:34ch;font-size:13px;color:var(--paper);background:color-mix(in oklab,var(--ink) 78%,transparent);border-radius:8px;padding:6px 10px}
+@@ -135,7 +136,7 @@
+     </article>
+ 
+     <article class="slide" style="--hue:#ff5f57;--sx:76%;--sy:70%;--rx:18%;--ry:14%" role="group" aria-roledescription="slide" aria-label="5 of 7, YouTube"
+-      data-name="YouTube" data-h="352" data-embed="https://www.youtube-nocookie.com/embed/NCstQJCqYr0">
++      data-name="YouTube" data-h="352" data-web="1" data-embed="https://www.youtube-nocookie.com/embed/NCstQJCqYr0">
+       <header class="head"><p class="src">YouTube</p><p class="what">Performances, music videos</p></header>
+       <div class="stage">
+         <button class="load" type="button">Load YouTube player</button>
+@@ -149,7 +150,7 @@
+     </article>
+ 
+     <article class="slide" style="--hue:#f4c84a;--sx:30%;--sy:22%;--rx:66%;--ry:92%" role="group" aria-roledescription="slide" aria-label="6 of 7, YouTube Music"
+-      data-name="YouTube Music" data-h="352" data-embed="https://www.youtube-nocookie.com/embed/ftLulnV5TnA">
++      data-name="YouTube Music" data-h="352" data-web="1" data-embed="https://www.youtube-nocookie.com/embed/ftLulnV5TnA">
+       <header class="head"><p class="src">YouTube Music</p><p class="what">Official releases</p></header>
+       <div class="stage">
+         <button class="load" type="button">Load YouTube player</button>
+@@ -273,8 +274,48 @@
+   addEventListener('resize', () => go(at, true));
+ 
+   /* ---- players: built on demand, one at a time, never autoplayed ---- */
++  const WAIT = 15000;                           /* ms to wait for a player before giving up */
++  const fromDisk = location.protocol === 'file:';
++  let wait = 0;
++
++  const say = (slide, text) => {
++    const hint = slide.querySelector('.hint');
++    hint.textContent = text;
++    hint.classList.add('blocked');
++  };
++
++  const rest = slide => {
++    if (slide.dataset.linkOnly) return;
++    const hint = slide.querySelector('.hint');
++    hint.textContent = hint.dataset.rest;
++    hint.classList.remove('blocked');
++  };
++
++  /* A card whose player cannot run here keeps working as a plain link to the platform. */
++  const linkOnly = (slide, text) => {
++    if (slide.dataset.linkOnly) return;
++    slide.dataset.linkOnly = '1';
++    const btn = slide.querySelector('.load');
++    const out = slide.querySelector('a.out');
++    if (out) {
++      const a = document.createElement('a');
++      a.className = 'load';
++      a.href = out.href;
++      a.target = '_blank';
++      a.rel = 'noopener';
++      a.textContent = 'Open on ' + slide.dataset.name;
++      btn.replaceWith(a);
++    } else {
++      btn.disabled = true;
++      btn.style.opacity = '.5';
++      btn.style.cursor = 'default';
++    }
++    say(slide, text);
++  };
++
+   const unload = slide => {
+     if (!slide) return;
++    clearTimeout(wait);
+     const stage = slide.querySelector('.stage');
+     const frame = stage.querySelector('iframe');
+     if (frame) frame.remove();
+@@ -284,16 +325,28 @@
+   };
+ 
+   const load = slide => {
+-    if (live && live !== slide) unload(live);
++    if (slide.dataset.linkOnly) return;
++    const name = slide.dataset.name;
++    if (navigator.onLine === false) {
++      say(slide, 'You appear to be offline. The ' + name + ' player needs a connection.');
++      return;
++    }
++    if (live && live !== slide) { const old = live; unload(old); rest(old); }
++    rest(slide);
+     const stage = slide.querySelector('.stage');
+-    const hint = stage.querySelector('.hint');
+-    hint.classList.remove('blocked');
+     const frame = document.createElement('iframe');
+-    frame.title = slide.dataset.name + ' player';
++    frame.title = name + ' player';
+     frame.height = slide.dataset.h;
+     frame.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+     frame.allowFullscreen = true;
+     frame.referrerPolicy = 'strict-origin-when-cross-origin';
++    clearTimeout(wait);
++    frame.addEventListener('load', () => clearTimeout(wait), { once: true });
++    wait = setTimeout(() => {
++      if (live !== slide) return;
++      unload(slide);
++      say(slide, 'The ' + name + ' player did not respond. Try again, or use the direct link below.');
++    }, WAIT);
+     frame.src = slide.dataset.embed;
+     stage.classList.add('live');
+     stage.appendChild(frame);
+@@ -302,19 +355,24 @@
+   };
+ 
+   slides.forEach(slide => {
++    const name = slide.dataset.name;
++    const hint = slide.querySelector('.hint');
++    hint.dataset.rest = hint.textContent;
+     slide.querySelector('.load').addEventListener('click', () => load(slide));
+-    slide.querySelector('.stop').addEventListener('click', () => unload(slide));
++    slide.querySelector('.stop').addEventListener('click', () => { unload(slide); rest(slide); });
++    if (!slide.dataset.embed) {
++      linkOnly(slide, 'No ' + name + ' player is set for this card yet.');
++    } else if (fromDisk && slide.dataset.web) {
++      linkOnly(slide, name + ' only plays from a web address, not from a file opened on your computer. It will load here once the page is online.');
++    }
+   });
+ 
+-  /* Some preview panes refuse iframes from other sites. Say so instead of showing an empty box. */
++  /* Some preview panes refuse iframes from other sites. Every card falls back to its link. */
+   document.addEventListener('securitypolicyviolation', e => {
+     const rule = e.effectiveDirective || e.violatedDirective || '';
+     if (!live || !/frame-src|child-src|default-src/.test(rule)) return;
+-    const slide = live;
+-    unload(slide);
+-    const hint = slide.querySelector('.hint');
+-    hint.textContent = 'This preview blocks embedded players. Open the page in a browser to load ' + slide.dataset.name + ' here, or use the direct link below.';
+-    hint.classList.add('blocked');
++    unload(live);
++    slides.forEach(s => linkOnly(s, 'This preview blocks embedded players. Open the page in a browser to play ' + s.dataset.name + ' here.'));
+   });
+ 
+   show(0);
