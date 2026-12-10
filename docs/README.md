@@ -1,4 +1,4 @@
-# MyFriendMatt — v11
+# MyFriendMatt — v12
 
 Official music website: https://myfriendmatt.music/.
 
@@ -14,7 +14,8 @@ From the repository root, run `python3 -m http.server 8000 --directory docs` and
 - `styles.css`: layout, typography, responsive styles and player containers.
 - `carousel.css`: carousel layout and platform tints.
 - `carousel.js`: carousel controls and active-card headings.
-- `script.js`: retained path; carousel code now lives in `carousel.js`.
+- `script.js`: one-time About photograph reveal; carousel code remains in `carousel.js`.
+- `assets/about-photo.webp`: optimized studio photograph, 960 × 960 px.
 - `assets/icons/`: platform link icons.
 - Existing site assets, font, font license, social preview, favicon, domain configuration and 404 page remain in their original locations.
 

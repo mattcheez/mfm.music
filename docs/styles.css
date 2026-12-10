@@ -587,3 +587,29 @@ button:focus-visible,
     background-color: GrayText;
   }
 }
+
+/* 15. About photograph — Darkroom Development ----------------------------- */
+.about-photo {
+  width: min(440px, 85vw, 100%);
+  margin: 1.5rem auto 0;
+}
+.about-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* Default is visible. Animate only when supported and motion is permitted. */
+@media (prefers-reduced-motion: no-preference) {
+  .about-photo.is-waiting img { opacity: 0; }
+  .about-photo.is-developing img {
+    animation: about-photo-develop 1800ms ease-out both;
+  }
+  @keyframes about-photo-develop {
+    0% { opacity: 0; filter: brightness(.17) contrast(.72); }
+    35% { opacity: .55; filter: brightness(.45) contrast(.85); }
+    100% { opacity: 1; filter: brightness(1) contrast(1); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-photo img { opacity: 1; filter: none; animation: none !important; }
+}
