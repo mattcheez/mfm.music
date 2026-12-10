@@ -475,6 +475,8 @@ button:focus-visible,
    it easy to press. */
 .footer-email {
   font-size: 0.75rem;
+  color: var(--amber);
+  text-decoration-color: var(--amber);
 }
 
 /* the icons sit close after the address */

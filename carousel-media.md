@@ -1,7 +1,7 @@
 # MyFriendMatt — carousel media register
 
 Register version: 1.1
-Website version: 9
+Website versions: 9–11 (unchanged carousel)
 
 Seven media selections, with native player markup. The five existing players are preserved from the supplied carousel; the two YouTube player addresses use the corresponding video IDs. Spotify retains the compact 152px player and omits tracking parameters. The two YouTube players use the existing 208px stage height. YouTube Music uses the standard YouTube player. No separate artwork is required.
 

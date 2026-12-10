@@ -4,7 +4,7 @@ Source code for the official MyFriendMatt artist website: https://myfriendmatt.m
 
 ## Overview
 
-Version 9 preserves the approved layout and uses seven native media embeds without separate cover artwork or load buttons. A responsive, music-first website presenting original releases, DJ sets, edits and remixes, artist information, and contact details. The site uses semantic HTML, CSS and vanilla JavaScript, with a user-controlled music carousel and direct links to music platforms.
+Version 11 preserves the approved layout and uses seven native media embeds without separate cover artwork or load buttons. A responsive, music-first website presenting original releases, DJ sets, edits and remixes, artist information, and contact details. The site uses semantic HTML, CSS and vanilla JavaScript, with a user-controlled music carousel and direct links to music platforms.
 
 ## Development
 
@@ -30,6 +30,6 @@ Changes require repository-owner authorization and review. The repository owner 
 
 Source code, brand assets, music and artwork are subject to their respective rights and licenses. Public access to the repository does not grant permission to reuse artist branding or copyrighted media.
 
-## Release 9
+## Release 11
 
-The carousel reference and media register are stored at the repository root, outside the published website. The carousel uses the supplied seven media selections, 208 px tinted player containers and native embeds. The header, about text and footer are unchanged. The existing domain, icons, font and social preview already in the repository are retained. Upload the extracted root contents, not the ZIP or its enclosing folder.
+The carousel reference and media register are stored at the repository root, outside the published website. The carousel uses the supplied seven media selections, 208 px tinted player containers and native embeds. Version 11 uses an amber `get in touch` text link in the footer, with the existing email destination and small text size. The header, about text and carousel are unchanged from version 9. The existing domain, icons, font and social preview already in the repository are retained. Upload the extracted root contents, not the ZIP or its enclosing folder.
