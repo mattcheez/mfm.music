@@ -4,6 +4,7 @@
    Sections: 1 tokens  2 fonts  3 base  4 header  5 sections  6 players
              7 category links  8 icon links  9 contact  10 footer  11 hover
              12 reduced motion  13 more contrast  14 forced colours
+             15 about photograph
    ========================================================================== */
 
 
@@ -23,11 +24,43 @@
   --font: "Space Grotesk", "Space Grotesk Fallback Arial", "Space Grotesk Fallback Roboto",
           "Helvetica Neue", Helvetica, Arial, sans-serif;
 
+  /* Type sizes. Each fluid one grows with the screen between a floor and
+     a ceiling. The wordmark's floor is capped by the screen width, so the
+     name still fits on a phone when the visitor has enlarged their text. */
+  --text-wordmark: clamp(min(2.5rem, 12.5vw), 10.5vw, 4.5rem);
+  --text-title:    clamp(1.25rem, 4.2vw, 1.75rem);
+  --text-tagline:  clamp(1.125rem, 3vw, 1.375rem);
+  --text-prose:    clamp(1.125rem, 3vw, 1.3125rem);
+  --text-body:     1.125rem;
+  --text-label:    1rem;
+  --text-footer:   0.875rem;
+
   --page-width: 46rem;
   --gutter: clamp(1.25rem, 5vw, 2.5rem);
-  --gap-section: clamp(3.5rem, 9vw, 5.5rem);
+  --gap-header: clamp(1.5rem, 5vw, 2.75rem);    /* above the header */
+  --gap-first: clamp(2.25rem, 6vw, 3.5rem);     /* header to the first section */
+  --gap-section: clamp(3.5rem, 9vw, 5.5rem);    /* one section to the next */
+
+  --rule: 1px solid var(--umber);   /* line between sections, and above the footer */
+  --tap: 2.75rem;                   /* smallest target for a finger */
+  --photo-width: min(60vw, 240px);  /* about photograph, phones first */
 
   --ease: 150ms ease-out;
+}
+
+/* From 390px (at the default text size) the footer is one line. Its text
+   holds its full size while the gaps between the items can still close,
+   and only then steps down, to 0.75rem at the narrowest. */
+@media (min-width: 24.375rem) {
+  :root {
+    --text-footer: clamp(0.75rem, 4vw - 0.25rem, 0.875rem);
+  }
+}
+
+@media (min-width: 51rem) {
+  :root {
+    --photo-width: 320px;
+  }
 }
 
 
@@ -85,7 +118,7 @@ body {
   background-color: var(--black);
   color: var(--bone);
   font-family: var(--font);
-  font-size: 1.125rem;
+  font-size: var(--text-body);
   font-weight: 400;
   line-height: 1.5;
 }
@@ -144,7 +177,7 @@ button:focus-visible,
   padding: 0.5rem 0.875rem;
   background-color: var(--bone);
   color: var(--black);
-  font-size: 1rem;
+  font-size: var(--text-label);
   text-decoration: none;
   transform: translateY(-200%);
 }
@@ -174,17 +207,36 @@ button:focus-visible,
   justify-content: space-between;
   column-gap: 2rem;
   row-gap: 0.5rem;
-  padding-top: clamp(1.5rem, 5vw, 2.75rem);
+  padding-top: var(--gap-header);
 }
 
 .wordmark {
-  /* the floor is capped by the screen width, so the name still fits on a
-     phone when the visitor has enlarged their text */
-  font-size: clamp(min(2.5rem, 12.5vw), 10.5vw, 4.5rem);
+  font-size: var(--text-wordmark);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.035em;
   white-space: nowrap;
+}
+
+/* The name is a link back to the top of the page. It looks as it did
+   before it was a link, and stays that way under the pointer. */
+.wordmark a,
+.wordmark a:hover {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The full stop after the name: the dot in myfriendmatt.music. It is a
+   square with softly rounded corners, as thick as the strokes of the
+   letters, and it sits on their baseline. It is drawn here, not typed, so
+   the name itself still reads MyFriendMatt. */
+.wordmark-dot {
+  display: inline-block;
+  width: 0.125em;
+  height: 0.125em;
+  margin-left: 0.055em;
+  border-radius: 28%;
+  background-color: currentColor;
 }
 
 .site-nav ul {
@@ -196,25 +248,36 @@ button:focus-visible,
 .site-nav a {
   display: inline-block;
   padding: 0.5rem 0;
-  font-size: 1rem;
+  font-size: var(--text-label);
   text-decoration-color: transparent;
 }
 
 .tagline {
   flex-basis: 100%;
   color: var(--dust);
-  font-size: clamp(1.125rem, 3vw, 1.375rem);
+  font-size: var(--text-tagline);
   line-height: 1.35;
   text-wrap: balance;
 }
 
 
+/* Side by side from the full page width up. The navigation starts straight
+   after the full stop, with the same small gap on either side of it, so the
+   name, the stop and the first link read as myfriendmatt.music. Its links
+   then spread to the right edge of the page. Below this width the
+   navigation sits under the name and the stop simply ends it. */
 @media (min-width: 51rem) {
   .site-header {
-    column-gap: 1rem;
+    justify-content: flex-start;
+    column-gap: 0.375rem;
+  }
+
+  .site-nav {
+    flex: 1 0 auto;
   }
 
   .site-nav ul {
+    justify-content: space-between;
     column-gap: 1rem;
   }
 }
@@ -228,21 +291,28 @@ button:focus-visible,
 }
 
 .site-header + main > .section:first-child {
-  margin-top: clamp(2.25rem, 6vw, 3.5rem);
+  margin-top: var(--gap-first);
+}
+
+/* a line between one section and the next, in the middle of the gap */
+.section + .section {
+  margin-top: calc(var(--gap-section) / 2);
+  padding-top: calc(var(--gap-section) / 2);
+  border-top: var(--rule);
 }
 
 .section-heading {
   margin-bottom: 0.75rem;
   color: var(--dust);
-  font-size: 1rem;
-  font-weight: 500;
+  font-size: var(--text-label);
+  font-weight: 600;
   line-height: 1.4;
 }
 
 /* The title above the carousel names the card in view. It is sized so the
    longest title on the cards fits a phone without splitting a word. */
 .release-title {
-  font-size: clamp(1.25rem, 4.2vw, 1.75rem);
+  font-size: var(--text-title);
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -286,7 +356,7 @@ button:focus-visible,
    Words are never split, so on a narrow screen some gaps between words
    grow. */
 .prose {
-  font-size: clamp(1.125rem, 3vw, 1.3125rem);
+  font-size: var(--text-prose);
   line-height: 1.45;
   text-align: justify;
   -webkit-hyphens: none;
@@ -376,15 +446,15 @@ button:focus-visible,
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
-  /* every icon sits in a 2.75rem target for fingers */
+  /* every icon sits in a target big enough for fingers */
   margin: 0;
 }
 
 .icon-links a {
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: var(--tap);
+  height: var(--tap);
   border: 1px solid transparent;
   border-radius: 50%;
   color: var(--bone);
@@ -453,35 +523,70 @@ button:focus-visible,
 .site-footer {
   margin-top: var(--gap-section);
   padding: 1.25rem 0 2.5rem;
-  border-top: 1px solid var(--umber);
-  font-size: 0.875rem;
+  border-top: var(--rule);
+  font-size: var(--text-footer);
 }
 
+/* Copyright, contact, social icons, StratoSonic, spread from the left edge
+   of the page to the right.
+   On the narrowest phones, where one line cannot fit at a readable size,
+   they make two rows of two: copyright and contact, then icons and
+   StratoSonic. From 390px they are one line. As that line narrows the gaps
+   close first; the text steps down only after that (see the tokens). If
+   a row still cannot fit, as with much enlarged text, its last item moves
+   down to a row of its own. Nothing is squeezed or cut off. */
 .footer-credits {
   display: flex;
   flex-wrap: wrap;
-  column-gap: 1.5rem;
-  row-gap: 0;
   align-items: center;
+  justify-content: space-between;
+  column-gap: 0.5rem;
+  row-gap: 0;
+}
+
+/* the break after the second item that makes the two rows of two */
+.footer-credits::before {
+  content: "";
+  flex-basis: 100%;
+  order: 1;
+}
+
+.footer-credits > li:nth-child(n + 3) {
+  order: 2;
+}
+
+@media (min-width: 24.375rem) {
+  .footer-credits::before {
+    content: none;
+  }
 }
 
 .footer-credits > li > a {
   display: inline-flex;
   align-items: center;
-  min-height: 2.75rem;
+  min-height: var(--tap);
 }
 
-/* the contact address: small, as the owner asked. The height above keeps
-   it easy to press. */
+/* the contact link: amber and underlined, the same size as the text around
+   it. The height above keeps it easy to press. */
 .footer-email {
-  font-size: 0.75rem;
   color: var(--amber);
   text-decoration-color: var(--amber);
 }
 
-/* the icons sit close after the address */
+/* The two icons stand close together as a pair. Each keeps a target the
+   full height for a finger and a little narrower than that, which is what
+   lets the whole line fit a 390px phone. The spare room in the targets
+   overlaps the gaps on either side, so the icons are drawn as far from
+   their neighbours as the words are. */
 .site-footer .socials {
-  margin-left: -0.75rem;
+  gap: 0;
+  margin-inline: -0.4375rem;
+}
+
+.site-footer .socials a {
+  width: 2.25rem;
+  border-radius: 999px;
 }
 
 .footer-label {
@@ -576,9 +681,10 @@ button:focus-visible,
     border-block: 1px solid CanvasText;
   }
 
-  /* the icons are painted with a background colour too; keep it, in the
-     theme's own link colour */
-  .glyph {
+  /* the icons and the wordmark's full stop are painted with a background
+     colour too; keep it, in the theme's own link colour */
+  .glyph,
+  .wordmark-dot {
     forced-color-adjust: none;
     background-color: LinkText;
   }
@@ -588,9 +694,12 @@ button:focus-visible,
   }
 }
 
-/* 15. About photograph — Darkroom Development ----------------------------- */
+/* 15. About photograph — Darkroom Development -----------------------------
+   Centred under the about text. Its width is set in the tokens: 60% of the
+   screen up to 240px on phones, 320px from the full page width up, and
+   never wider than the page. */
 .about-photo {
-  width: min(440px, 85vw, 100%);
+  width: min(var(--photo-width), 100%);
   margin: 1.5rem auto 0;
 }
 .about-photo img {

@@ -8,7 +8,7 @@
   <meta name="description" content="Official music website for MyFriendMatt: original music, DJ sets, and edits/remixes.">
   <link rel="canonical" href="https://myfriendmatt.music/">
 
-  <meta name="site-version" content="12">
+  <meta name="site-version" content="14">
   <meta name="theme-color" content="#000000">
   <meta name="color-scheme" content="dark">
 
@@ -66,14 +66,20 @@
   </script>
 </head>
 
-<body>
+<body id="top">
   <a class="skip-link" href="#music">skip to music</a>
 
   <div class="page">
 
     <!-- ============================== HEADER ============================== -->
     <header class="site-header">
-      <h1 class="wordmark">MyFriendMatt</h1>
+      <!-- WORDMARK
+           The name is a link back to the top of this page. It does not
+           reload the page, so the players are left as they are.
+           The small rounded square after the name is the dot in
+           myfriendmatt.music. styles.css draws it; it is not part of
+           the name, and screen readers skip it. -->
+      <h1 class="wordmark"><a href="#top">MyFriendMatt<span class="wordmark-dot" aria-hidden="true"></span></a></h1>
 
       <nav class="site-nav" aria-label="sections">
         <ul>
@@ -207,7 +213,7 @@
       <!-- ============================== ABOUT ============================== -->
       <section id="about" class="section" aria-labelledby="about-heading" tabindex="-1">
         <h2 id="about-heading" class="section-heading">about</h2>
-        <p class="prose">hi, i&rsquo;m matt. i enjoy experimenting with different sounds, finding little things that inspire me and seeing where they go. i also love discovering music and sharing it with others, whether it&rsquo;s something i&rsquo;ve made or something i&rsquo;ve found along the way.</p>
+        <p class="prose">hi, i&rsquo;m matt. i enjoy experimenting with different sounds, finding little things that inspire me and seeing where they go. i also love discovering music and sharing it with others, whether it&rsquo;s something i&rsquo;ve made or something i&rsquo;ve found along the way. cheers.</p>
         <div class="about-photo" data-photo-reveal>
           <img src="assets/about-photo.webp" width="960" height="960"
                alt="MyFriendMatt seated at a synthesizer and sampler in his music studio."
@@ -220,8 +226,9 @@
     <!-- ============================== FOOTER ============================== -->
     <footer class="site-footer">
       <!-- FOOTER LINE
-           In this order: copyright, StratoSonic, the contact link, the
-           social icons. The contact link is set small on purpose.
+           In this order: copyright, the contact link, the social icons,
+           StratoSonic. The contact link is amber and underlined, the same
+           size as the text around it.
            Social icons are files in assets/icons/, painted in the page's
            text colour, with the platform's name as the tooltip and for
            screen readers.
@@ -231,7 +238,6 @@
            the icon file and the address. -->
       <ul class="footer-credits">
         <li>&copy; 2026 MyFriendMatt</li>
-        <li><a href="https://soundbetter.com/profiles/8907-stratosonic" target="_blank" rel="noopener">StratoSonic</a></li>
         <li><a class="footer-email" href="mailto:myfriendmatt.music@gmail.com">get in touch</a></li>
         <li>
           <ul class="icon-links socials" aria-label="social media">
@@ -239,6 +245,7 @@
             <li><a href="https://www.youtube.com/@MyFriendMatt_music" target="_blank" rel="noopener" title="YouTube"><span class="glyph" style="--icon: url(assets/icons/youtube.png)" aria-hidden="true"></span><span class="visually-hidden">YouTube</span></a></li>
           </ul>
         </li>
+        <li><a href="https://soundbetter.com/profiles/8907-stratosonic" target="_blank" rel="noopener">StratoSonic</a></li>
       </ul>
     </footer>
 
