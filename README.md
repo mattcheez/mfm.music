@@ -1,18 +1,35 @@
-# mfm.music
-myfriendmatt
+# MyFriendMatt
 
 Source code for the official MyFriendMatt artist website: https://myfriendmatt.music/.
-Overview
-A responsive, music-first website presenting original releases, DJ sets, edits and remixes, artist information, and contact details. The site uses semantic HTML, CSS and vanilla JavaScript, with a user-controlled music carousel and direct links to music platforms.
-Development
-The website is designed for GitHub Pages, published from /docs on the main branch. No build tools or application framework are required. To preview locally, run python3 -m http.server 8000 --directory docs from the repository root and open http://localhost:8000.
-Structure
-- docs/: website source and deployed assets.
-- media/: approved public source assets and licensing records, where applicable.
-- ITSJUSTME.md: repository contribution and change-control requirements.
-Standards
-Responsive layouts, keyboard-accessible controls, reduced-motion support, user-initiated playback and accessible text contrast are development requirements. Third-party media embeds and fonts must comply with their respective licenses and terms. No analytics are included in the initial release.
-Contributions
-Changes require repository-owner authorization and review. Submit scoped changes through a pull request; do not commit directly to the production branch. See AGENTS.md for contribution rules.
-Rights
+
+## Overview
+
+Version 9 preserves the approved layout and uses seven native media embeds without separate cover artwork or load buttons. A responsive, music-first website presenting original releases, DJ sets, edits and remixes, artist information, and contact details. The site uses semantic HTML, CSS and vanilla JavaScript, with a user-controlled music carousel and direct links to music platforms.
+
+## Development
+
+The website is designed for GitHub Pages, published from `docs/` on the main branch. No build tools or application framework are required. To preview locally, run `python3 -m http.server 8000 --directory docs` from the repository root and open http://localhost:8000.
+
+## Structure
+
+- `docs/`: website source and deployed assets.
+- `carousel.html`: standalone carousel reference for version 9.
+- `carousel-media.md`: versioned media links and native player code.
+- `docs/carousel.css` and `docs/carousel.js`: deployed carousel styles and behavior.
+- `itsjustme.md`: project naming and change-control requirements.
+
+## Standards
+
+Responsive layouts, keyboard-accessible controls, reduced-motion support, user-initiated playback and accessible text contrast are development requirements. Third-party media embeds and fonts must comply with their respective licenses and terms. The website includes no first-party analytics; embedded platforms apply their own privacy practices.
+
+## Changes
+
+Changes require repository-owner authorization and review. The repository owner controls commits and publication. See `itsjustme.md` for project requirements.
+
+## Rights
+
 Source code, brand assets, music and artwork are subject to their respective rights and licenses. Public access to the repository does not grant permission to reuse artist branding or copyrighted media.
+
+## Release 9
+
+The carousel reference and media register are stored at the repository root, outside the published website. The carousel uses the supplied seven media selections, 208 px tinted player containers and native embeds. The header, about text and footer are unchanged. The existing domain, icons, font and social preview already in the repository are retained. Upload the extracted root contents, not the ZIP or its enclosing folder.

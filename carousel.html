@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="dark">
+  <title>MyFriendMatt carousel — v9</title>
+  <meta name="site-version" content="9">
+
+  <!-- THE CAROUSEL BY ITSELF
+       This file is the listening carousel and the heading above it, and
+       nothing else. Open it in a browser to see it with the platforms' real
+       players. It is taken from the site's index.html, styles.css and
+       carousel.js, so in the site the same code lives in those three files:
+         index.html   the block from NOW SHOWING to the end of PLAYER CARDS
+         carousel.css  player styles (with tokens from styles.css)
+         carousel.js    all of it
+       Changed so this file can stand alone: the icons are written into the
+       file, and the font loads from the live site. The "noindex" line above
+       is for this file only. -->
+
+  <style>
+/* 1. Tokens ---------------------------------------------------------------
+   The colour, type and spacing values below are preview choices. Change
+   them here and nowhere else. */
+
+:root {
+  --black: #000000;   /* page background */
+  --bone:  #ece4d2;   /* primary text */
+  --dust:  #a69c88;   /* secondary text, ring outlines */
+  --amber: #e2a24a;   /* focus, hover, selected dot */
+  --smoke: #7d7464;   /* idle dots, disabled arrows */
+  --umber: #2c2620;   /* hairlines */
+  --panel: #15120e;   /* player container background */
+
+  --font: "Space Grotesk", "Space Grotesk Fallback Arial", "Space Grotesk Fallback Roboto",
+          "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  --page-width: 46rem;
+  --gutter: clamp(1.25rem, 5vw, 2.5rem);
+  --gap-section: clamp(3.5rem, 9vw, 5.5rem);
+
+  --ease: 150ms ease-out;
+}
+
+
+/* 2. Fonts ----------------------------------------------------------------
+   Space Grotesk, SIL Open Font License 1.1. Licence: assets/fonts/OFL.txt */
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("https://myfriendmatt.music/assets/fonts/space-grotesk-latin-wght-normal.woff2") format("woff2");
+}
+
+/* Stand-ins shown for the instant before Space Grotesk arrives. They are
+   the visitor's own Arial or Roboto, resized to Space Grotesk's
+   proportions so the text does not jump when the real font takes over. */
+
+@font-face {
+  font-family: "Space Grotesk Fallback Arial";
+  src: local("Arial"), local("ArialMT");
+  ascent-override: 89.7072%;
+  descent-override: 26.6204%;
+  line-gap-override: 0%;
+  size-adjust: 109.6903%;
+}
+
+@font-face {
+  font-family: "Space Grotesk Fallback Roboto";
+  src: local("Roboto Regular"), local("Roboto-Regular"), local("Roboto");
+  ascent-override: 89.5106%;
+  descent-override: 26.5621%;
+  line-gap-override: 0%;
+  size-adjust: 109.9311%;
+}
+
+
+/* 3. Base ----------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--black);
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--black);
+  color: var(--bone);
+  font-family: var(--font);
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+::selection {
+  background-color: var(--amber);
+  color: var(--black);
+}
+
+a {
+  color: var(--bone);
+  text-decoration-line: underline;
+  text-decoration-color: var(--dust);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: color var(--ease), text-decoration-color var(--ease);
+}
+
+a:focus-visible,
+button:focus-visible,
+.slides:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+
+/* sections receive focus when reached from the navigation; no ring needed */
+.section:focus {
+  outline: none;
+}
+
+.page {
+  width: 100%;
+  max-width: calc(var(--page-width) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 10;
+  padding: 0.5rem 0.875rem;
+  background-color: var(--bone);
+  color: var(--black);
+  font-size: 1rem;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* text that is read out by screen readers and not shown */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+
+/* 5. Sections ------------------------------------------------------------- */
+
+.section {
+  margin-top: var(--gap-section);
+  scroll-margin-top: 1.5rem;
+}
+
+.site-header + main > .section:first-child {
+  margin-top: clamp(2.25rem, 6vw, 3.5rem);
+}
+
+.section-heading {
+  margin-bottom: 0.75rem;
+  color: var(--dust);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* The title above the carousel names the card in view. It is sized so the
+   longest title on the cards fits a phone without splitting a word. */
+.release-title {
+  font-size: clamp(1.25rem, 4.2vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  /* only a single word wider than the whole line may break */
+  overflow-wrap: anywhere;
+}
+
+/* carousel.js lays every card's title in the same spot, unseen, under the
+   one on show. The heading is then as tall as the tallest title at any
+   width, and nothing below it moves when the title changes. */
+.release-title.follows {
+  display: grid;
+}
+
+.release-title.follows > span {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.title-space {
+  visibility: hidden;
+}
+
+.release-date {
+  margin-top: 0.5rem;
+  color: var(--dust);
+  font-size: 1rem;
+}
+
+/* The about text runs the full width of the page with both edges straight.
+   Words are never split, so on a narrow screen some gaps between words
+   grow. */
+.prose {
+  font-size: clamp(1.125rem, 3vw, 1.3125rem);
+  line-height: 1.45;
+  text-align: justify;
+  -webkit-hyphens: none;
+  hyphens: none;
+  overflow-wrap: normal;
+}
+
+
+/* 6. Players --------------------------------------------------------------
+   The listening carousel. Each card is a platform's own embedded player in
+   this site's wrapper. Each slide sets its platform colour, --hue, in
+   index.html. */
+
+.players {
+  margin-top: 1.5rem;
+}
+
+/* The list is the horizontal scroller. With one slide nothing overflows. */
+.slides {
+  position: relative;
+  display: flex;
+  column-gap: 1rem;
+  /* the padding keeps focus rings from being clipped by the scroller;
+     the negative margin puts the slides back on the page edge */
+  margin: -0.375rem;
+  padding: 0.375rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-padding-inline: 0.375rem;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.slides::-webkit-scrollbar {
+  display: none;
+}
+
+.slide {
+  display: flex;
+  flex: 1 0 88%;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--umber);
+  border-radius: 12px;
+  background-color: var(--panel);
+  scroll-snap-align: start;
+  transition: opacity 250ms ease-out;
+}
+
+/* once carousel.js is running, the slides out of view sit back a little */
+[data-carousel="ready"] .slide:not(.is-on) {
+  opacity: 0.72;
+}
+
+.slide-head {
+  padding: 1rem 1.25rem 0.875rem;
+}
+
+.slide-source {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.slide-source::before {
+  content: "";
+  flex: none;
+  width: 0.5625rem;
+  height: 0.5625rem;
+  border-radius: 50%;
+  background-color: var(--visible-hue, var(--hue));
+}
+
+/* The stage is the same height on every card, whatever the height of the
+   platform's player, so the cards are one size. The player runs the full
+   width and sits in the middle, on the card's tint. */
+.stage {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 13rem;
+  overflow: hidden;
+  background-color: var(--panel);
+  /* the tint; browsers without color-mix keep the plain panel */
+  background-image: linear-gradient(145deg, color-mix(in srgb, var(--hue) 36%, #080808), var(--panel) 85%);
+}
+
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-radial-gradient(circle at var(--rx, 78%) var(--ry, 84%), transparent 0 15px, var(--hue) 15px 16px);
+  opacity: 0.19;
+  pointer-events: none;
+}
+
+.stage iframe {
+  display: block;
+  flex: none;
+  width: 100%;
+  border: 0;
+  /* the players are light pages inside this dark one; saying so lets their
+     see-through edges stay see-through instead of being filled with white */
+  color-scheme: light;
+}
+
+.slide-foot {
+  display: flex;
+  padding: 0.75rem 1.25rem 0.875rem;
+  font-size: 0.875rem;
+}
+
+/* the way out to the platform: its icon, then the words, as one link */
+.out {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+  padding: 0.375rem 0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.out .glyph {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* dots, count and arrows: carousel.js fills this in when there are two or
+   more slides */
+.carousel-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.carousel-controls[hidden] {
+  display: none;
+}
+
+.carousel-controls button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.carousel-dots {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* one per slide: the platform's name beside a dot in its colour */
+.carousel-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.25rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--smoke);
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--dust);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color var(--ease);
+}
+
+.carousel-dot::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--visible-hue, var(--hue));
+}
+
+.carousel-dot[aria-current="true"] {
+  border-color: var(--hue);
+  background-color: var(--hue);
+  color: var(--on-hue, #000000);
+}
+
+.carousel-dot[aria-current="true"]::before {
+  background-color: var(--on-hue, #000000);
+}
+
+.carousel-count {
+  color: var(--dust);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.carousel-arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--smoke);
+  border-radius: 50%;
+  background-color: var(--panel);
+  color: var(--bone);
+  transition: color var(--ease), border-color var(--ease);
+}
+
+.carousel-arrow:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.carousel-arrow svg {
+  display: block;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* Below the full page width there is no room for the names, so each dot
+   is the coloured dot alone, and the one in view wears a ring. The names
+   stay for screen readers. */
+@media (max-width: 50.9375rem) {
+  .carousel-dots {
+    flex-wrap: nowrap;
+    gap: 0;
+    margin-left: -0.5rem;
+  }
+
+  .carousel-dot,
+  .carousel-dot[aria-current="true"] {
+    justify-content: center;
+    width: 1.5rem;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+  }
+
+  .carousel-dot span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .carousel-dot[aria-current="true"]::before {
+    background-color: var(--visible-hue, var(--hue));
+    box-shadow: 0 0 0 2px var(--black), 0 0 0 3.5px var(--bone);
+  }
+}
+
+/* With seven cards the names no longer fit on one row. From the full page
+   width up, only the card in view keeps its name; the others are their
+   coloured dots. The names stay for screen readers. */
+@media (min-width: 51rem) {
+  .carousel-dots {
+    flex-wrap: nowrap;
+    gap: 0.125rem;
+  }
+
+  .carousel-dot:not([aria-current="true"]) {
+    justify-content: center;
+    width: 1.75rem;
+    padding: 0;
+    border-color: transparent;
+  }
+
+  .carousel-dot:not([aria-current="true"]) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+
+
+/* 8. Icon links -----------------------------------------------------------
+   The social links in the footer, and the icon on each card's open link.
+   Each icon is a file in assets/icons/, named on its link in index.html as
+   --icon, and painted in the link's own colour. So an icon follows the
+   palette, and the hover colour, the way text does. */
+
+.icon-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  /* every icon sits in a 2.75rem target for fingers */
+  margin: 0;
+}
+
+.icon-links a {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  color: var(--bone);
+  text-decoration: none;
+  transition: color var(--ease), border-color var(--ease);
+}
+
+.glyph {
+  display: block;
+  width: 1.375rem;
+  height: 1.375rem;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+/* a link with no address yet: dimmed, and it does nothing */
+.icon-links a:not([href]),
+.site-nav a:not([href]) {
+  color: var(--smoke);
+  text-decoration: none;
+}
+
+/* a browser that cannot paint an icon from a file shows the names */
+@supports not ((mask-image: none) or (-webkit-mask-image: none)) {
+  .icon-links a {
+    width: auto;
+    padding: 0 0.5rem;
+    border-radius: 0;
+    text-decoration: underline;
+  }
+
+  .glyph {
+    display: none;
+  }
+
+  .icon-links .visually-hidden {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+  }
+}
+
+
+/* 11. Hover ---------------------------------------------------------------
+   Only for devices that really hover, so nothing stays lit after a tap. */
+
+@media (hover: hover) {
+  a:hover {
+    color: var(--amber);
+    text-decoration-color: var(--amber);
+  }
+
+  .skip-link:hover {
+    color: var(--black);
+  }
+
+  .site-nav a:hover {
+    text-decoration-color: var(--amber);
+  }
+
+  .carousel-arrow:hover:not(:disabled) {
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+
+  .carousel-dot:hover:not([aria-current="true"]) {
+    color: var(--bone);
+  }
+
+  .categories a:hover {
+    color: var(--amber);
+  }
+
+  .categories a:hover .ring {
+    border-color: var(--amber);
+  }
+}
+
+
+/* 12. Reduced motion ------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* 13. More contrast -------------------------------------------------------
+   For visitors whose system asks for stronger contrast. */
+
+@media (prefers-contrast: more) {
+  :root {
+    --dust: #d9d0bd;
+    --smoke: #a69c88;
+    --umber: #7d7464;
+  }
+}
+
+
+/* 14. Forced colours ------------------------------------------------------
+   Windows contrast themes strip background colours, which is what the dots
+   and the link buttons are drawn with. Draw them with borders there
+   instead. */
+
+@media (forced-colors: active) {
+  .slide-source::before,
+  .carousel-dot::before {
+    width: 0;
+    height: 0;
+    border: 0.25rem solid ButtonText;
+    background: none;
+    box-shadow: none;
+  }
+
+  .carousel-dot[aria-current="true"],
+  .carousel-dot[aria-current="true"]::before {
+    border-color: Highlight;
+  }
+.stage {
+    border-block: 1px solid CanvasText;
+  }
+
+  /* the icons are painted with a background colour too; keep it, in the
+     theme's own link colour */
+  .glyph {
+    forced-color-adjust: none;
+    background-color: LinkText;
+  }
+
+  .icon-links a:not([href]) .glyph {
+    background-color: GrayText;
+  }
+}
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <main>
+      <section id="music" class="section" aria-labelledby="music-heading">
+        <!-- NOW SHOWING
+             These two lines name the card in view and change as the
+             carousel moves. They are written here for the first card.
+             carousel.js takes the rest from each card: data-label for the
+             small line, data-title for the large one. Without carousel.js
+             they stay as written. -->
+        <h2 id="music-heading" class="section-heading" data-now="label">latest release</h2>
+        <h3 class="release-title" data-now="title">is the word</h3>
+
+        <!-- PLAYER CARDS
+             The listening carousel. One <li class="slide"> per platform. Each
+             card is the platform's own embedded player in this site's
+             wrapper: the platform's name above the player, a link to the
+             platform below it. Nothing sits in front of the player.
+             To change a card, edit:
+               the player    the <iframe>. Its src is the embed address the
+                             platform gives; its height is the player's
+                             height in pixels
+               data-title    the title shown above the carousel while the
+                             card is in view
+               data-label    the small line above that title
+               the open link under the player, and its icon, a file in
+                             assets/icons/ painted in the link's own colour.
+                             YouTube Music uses YouTube's.
+               --hue         the platform colour (--on-hue: text on that
+                             colour, --visible-hue: a lighter one for dots)
+             The Spotify and Apple Music addresses end in theme=0 and
+             theme=dark, which ask those platforms for their dark players.
+             The first player loads with the page. The others load as their
+             cards come near (loading="lazy").
+             carousel.js adds the arrows and dots and keeps the title in step.
+             Without it the cards still scroll and the players still play. -->
+        <div class="players" data-carousel>
+          <ul class="slides">
+
+            <li class="slide" style="--hue: #1ed760" data-name="Spotify" data-label="latest release" data-title="is the word">
+              <div class="slide-head">
+                <p class="slide-source">Spotify</p>
+              </div>
+              <div class="stage">
+                <iframe title="Spotify player" height="152"
+                        src="https://open.spotify.com/embed/track/1tAsrH8ebSwaXN8CHkWWRo?theme=0"
+                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+              </div>
+              <div class="slide-foot">
+                <a class="out" href="https://open.spotify.com/track/1tAsrH8ebSwaXN8CHkWWRo" target="_blank" rel="noopener"><span class="glyph" style="--icon: url(data:image/png;base64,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)" aria-hidden="true"></span>open on Spotify</a>
+              </div>
+            </li>
+
+            <li class="slide" style="--hue: #fa243c; --rx: 20%; --ry: 86%" data-name="Apple Music" data-label="latest release" data-title="is the word">
+              <div class="slide-head">
+                <p class="slide-source">Apple Music</p>
+              </div>
+              <div class="stage">
+                <iframe title="Apple Music player" height="175" loading="lazy"
+                        src="https://embed.music.apple.com/us/album/is-the-word/6813538119?i=6813538124&amp;theme=dark"
+                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+              </div>
+              <div class="slide-foot">
+                <a class="out" href="https://music.apple.com/us/album/is-the-word/6813538119?i=6813538124" target="_blank" rel="noopener"><span class="glyph" style="--icon: url(data:image/png;base64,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)" aria-hidden="true"></span>open on Apple Music</a>
+              </div>
+            </li>
+
+            <li class="slide" style="--hue: #ff5500; --rx: 50%; --ry: 100%" data-name="SoundCloud" data-label="dj set" data-title="14u14me.mix01_oct2025">
+              <div class="slide-head">
+                <p class="slide-source">SoundCloud</p>
+              </div>
+              <div class="stage">
+                <iframe title="SoundCloud player" height="166" loading="lazy"
+                        src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/myfriendmatt/4u4me01&amp;color=%23ff9233&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;show_user=true&amp;show_reposts=false&amp;show_teaser=false&amp;visual=true"
+                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+              </div>
+              <div class="slide-foot">
+                <a class="out" href="https://soundcloud.com/myfriendmatt/4u4me01?in=myfriendmatt/sets/one-for-you-one-for-me-mixes" target="_blank" rel="noopener"><span class="glyph" style="--icon: url(data:image/png;base64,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)" aria-hidden="true"></span>open on SoundCloud</a>
+              </div>
+            </li>
+
+            <li class="slide" style="--hue: #5000ff; --on-hue: #ffffff; --visible-hue: #9b80ff; --rx: 80%; --ry: 16%" data-name="Mixcloud" data-label="live dj set" data-title="CLBEVL (Club Evil 2025 09.13 Live Mix)">
+              <div class="slide-head">
+                <p class="slide-source">Mixcloud</p>
+              </div>
+              <div class="stage">
+                <iframe title="Mixcloud player" height="120" loading="lazy"
+                        src="https://www.mixcloud.com/widget/iframe/?hide_cover=1&amp;feed=%2Fmyfriendmatt%2Fclbevl-mix-live-2025-0913%2F"
+                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+              </div>
+              <div class="slide-foot">
+                <a class="out" href="https://www.mixcloud.com/myfriendmatt/clbevl-mix-live-2025-0913/" target="_blank" rel="noopener"><span class="glyph" style="--icon: url(data:image/png;base64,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)" aria-hidden="true"></span>open on Mixcloud</a>
+              </div>
+            </li>
+
+            <!-- YouTube and YouTube Music use the native YouTube player. -->
+            <li class="slide" style="--hue: #ff0033; --rx: 30%; --ry: 10%" data-name="YouTube" data-label="remix" data-title="Samurai Jack remix">
+              <div class="slide-head">
+                <p class="slide-source">YouTube</p>
+              </div>
+              <div class="stage">
+                <iframe title="YouTube player" height="208" loading="lazy" src="https://www.youtube-nocookie.com/embed/NCstQJCqYr0?autoplay=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+              </div>
+              <div class="slide-foot">
+                <a class="out" href="https://youtu.be/NCstQJCqYr0" target="_blank" rel="noopener"><span class="glyph" style="--icon: url(data:image/png;base64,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)" aria-hidden="true"></span>open on YouTube</a>
+              </div>
+            </li>
+
+            <li class="slide" style="--hue: #ff0033; --rx: 88%; --ry: 70%" data-name="YouTube Music" data-label="official release" data-title="firebb">
+              <div class="slide-head">
+                <p class="slide-source">YouTube Music</p>
+              </div>
+              <div class="stage">
+                <iframe title="YouTube Music player (YouTube)" height="208" loading="lazy" src="https://www.youtube-nocookie.com/embed/ftLulnV5TnA?autoplay=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+              </div>
+              <div class="slide-foot">
+                <a class="out" href="https://music.youtube.com/watch?v=ftLulnV5TnA" target="_blank" rel="noopener"><span class="glyph" style="--icon: url(data:image/png;base64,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)" aria-hidden="true"></span>open on YouTube Music</a>
+              </div>
+            </li>
+
+            <li class="slide" style="--hue: #629aa9; --rx: 14%; --ry: 90%" data-name="Bandcamp" data-label="featured track" data-title="Hold Me Controller">
+              <div class="slide-head">
+                <p class="slide-source">Bandcamp</p>
+              </div>
+              <div class="stage">
+                <iframe title="Bandcamp player" height="120" loading="lazy"
+                        src="https://bandcamp.com/EmbeddedPlayer/track=1557015491/size=large/bgcol=333333/linkcol=ffffff/tracklist=false/artwork=small/transparent=true/"
+                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+              </div>
+              <div class="slide-foot">
+                <a class="out" href="https://myfriendmatt.bandcamp.com/track/hold-me-controller-myfriendmatt" target="_blank" rel="noopener"><span class="glyph" style="--icon: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAACgCAYAAACLz2ctAAAFgUlEQVR42u2dS2hcZRxHTx61ClXQdqEiWEFBdFEQpb5AVyqKLixV67tqUx8tKrVCUayKilQ3Vg2YatMarYJ1Kwou7UaKkoCi7gQpCgXRIhhr5rqYO3i5TEI1TeZ//3MOhMzcO3fmu/M78/jmew0c/mkKkV4x6FMgCigKKKKAooAiCigKKKKAooAiCigKKKKAooAiCigKKKKAooAiCigKKKKAooAiCigKKKKAooAiCigKKKKAooAiCigKKKKAooCigCIKKAooooCigCKLxnDS89oMbAf+AIbKF9pAua8o/89UXoSd/a1yf6u8PlA7riivd164rcr9DVZuX1S2d/5XjytqjzNYO66oPC6V41uVfdX93W5ffXNplX/UytDZPtTlOeiUq6jdb1ErU7dzKsrndwBYUinvl8BN2QVcAewsLy/3PSYUo/3wEfyeOYdkL/BpdgGvLf8kFn8DG/uhEuK7X0w2AdPZBdxefv+TWHwHvEXyn2HOBp4165DcTh/8DvihOYdkAvg6u4C3AZeadciKxwjJW0KWAHvMOiQPA39mF/BNYKlZh+MbYBfJ24IvBDaYdUjuoA86I7xvziHZDUxmF3A9sMqsw9Eqv/uRWcClzPHDptDrXkjT2QWcKGu/QrgWj1GSd0i9DFhr1s2ueDRZQCsehO1q9VV2AbcC55h1OI4yS1erTAKeBuww65A8/l8rHk0UcMKcQ/I97dYoMgt4DXC9WYfkVvpgWOa4OYfNZTK7gE8BZ5o1UXu7kFnAlcAL5hySjRxDV6umC+gAo5hMAmMkn5rjRuAKsw7J3fTB3DC++8XkXWAqu4CvA6eYNY0c49F0Ac+lPYhZ4jHCPFo8miKgH72EHeMxnn1+wHXAarOmcYPLMwh4gi0eRB7jMZVdwDEcXhmRv5hHV6umCHg+cI9Zh+TBsvabWkC7WhG2xWM8+yTlI8DFZh2SW0g+S/6JOLwyKmPAD9kFHDPnkEwDD5F8nZCLgLvMOiT38e+SDmkFdHhlTA4C+0i+UtIm2j+9CDkGlzdJwGW0e7tIPF5ZrIpHLwV825xD8hvwJMkXK7yS4zCMTxaEB+iD1TI/MOeQHAD2ZxfwCeAss6ZvWzx6KeCK8guuEHJ1qUPZBdxrziH5BXie5CumX4XzukTl3giFGLTi0Zd8Qpe1e7MJ+BxwhlmHZF2UgiyUgKcDz5hzSJ4Gfs8uoB+9MTkEvBipQAsh4M3A1WaNv/n1SEDbe2Oyn3arR2oBXwVONWuidjQls4DnAVvMOSSPAUeyC7jHnEPyLfBa1MIdLwHXAJebtRWPXgg4jIPLo7KL9sxWqQV8AzjJrIk4oeTm6IWcr4AXsMCT1wjz6eU8nV3AfeZM1OGVjegGNx8B1wOrzBqHV/ZAwGXAO+Yckp30YHjlYgu4Gxgw63AcAR5tUoH/j4CXAGvNOiT3N63Ag87rQqbhlR9lF3AL7TZfwRaPxRZwOe3eLhKPl+nx8MrFENBFZGLyM7CtqYU/VgFvAK4zaxxe2SMB7eUck8+Bz7IL+BLtUW6CwysXW8CVTf5+kZxtwOHsAtrPLyY/ljVfMgu4hvakkhKPO7OcyFwCunplTD4Gvsgu4A7gZLMOyYZMJ9NNwNXAVnMOySPAr5lOaHiWdz9or5YzAxTl7Trdr6rdsFpdZC4qxwEMlccUlWOLyn1Vt9W3F7Xb16k+/lDlctGlrNXtrfLyUJcy0aUM9bLX97XK869v7/ZCL+Y4/5kuxxylvZbyQWA02ytqeJZJJUXIvlihiAKKAooCiiigKKCIAooCiiigKKCIAooCiiigKKCIAooCiiigKKCIAooCiiigKKCIAooCiiigKKCIAooCiiigKKCIAooCiiigKKAooIgCigKKKKD0G/8AjPTUqV+VRcYAAAAASUVORK5CYII=)" aria-hidden="true"></span>open on Bandcamp</a>
+              </div>
+            </li>
+
+          </ul>
+          <div class="carousel-controls" hidden></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+
+/* ==========================================================================
+   MyFriendMatt - script
+   Plain JavaScript, no dependencies. Without it, the cards can still scroll and the native players remain available.
+
+   What it does, for the listening carousel in index.html:
+     1. adds one dot per card, a count and previous/next arrows, and keeps
+        them in step with the card in view
+     2. keeps the heading above the carousel in step too: its small line
+        and its title name the card in view
+     3. keeps one player going at a time: when the visitor clicks into a
+        second player, the first is reset
+   It never moves the carousel by itself and never starts playback.
+   ========================================================================== */
+
+(function () {
+  'use strict';
+
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var HUE_PROPERTIES = ['--hue', '--on-hue', '--visible-hue'];
+
+  function prefersReducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function chevron(direction) {
+    var svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 18 18');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    var path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', direction === 'previous' ? 'M11.5 3.5 6 9l5.5 5.5' : 'M6.5 3.5 12 9l-5.5 5.5');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', 'currentColor');
+    path.setAttribute('stroke-width', '1.75');
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('stroke-linejoin', 'round');
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function setUpCarousel(root) {
+    var list = root.querySelector('.slides');
+    var controls = root.querySelector('.carousel-controls');
+    if (!list || !controls || root.getAttribute('data-carousel') === 'ready') { return; }
+
+    var slides = Array.prototype.slice.call(list.children);
+    if (!slides.length) { return; }
+    root.setAttribute('data-carousel', 'ready');
+
+    function nameOf(slide) {
+      return slide.getAttribute('data-name') || 'this platform';
+    }
+
+    function titleOf(slide) {
+      return slide.getAttribute('data-title') || '';
+    }
+
+
+    /* ---- the heading above the carousel names the card in view ---- */
+
+    var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+                  'August', 'September', 'October', 'November', 'December'];
+    var home = (root.closest && root.closest('section')) || document;
+    var nowLabel = home.querySelector('[data-now="label"]');
+    var nowTitle = home.querySelector('[data-now="title"]');
+    var shownTitle = null;
+
+    /* 2026-09-18 becomes September 18, 2026 */
+    function dateText(iso) {
+      var parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+      return parts && MONTHS[parts[2] - 1] ? MONTHS[parts[2] - 1] + ' ' + Number(parts[3]) + ', ' + parts[1] : '';
+    }
+
+    /* Every card's title is laid in the same spot, unseen, under the one on
+       show. The heading is then as tall as the tallest title at any width,
+       and nothing below it moves when the title changes. */
+    if (nowTitle) {
+      shownTitle = document.createElement('span');
+      shownTitle.textContent = nowTitle.textContent;
+      nowTitle.textContent = '';
+      nowTitle.appendChild(shownTitle);
+      slides.forEach(function (slide) {
+        var space = document.createElement('span');
+        space.className = 'title-space';
+        space.setAttribute('aria-hidden', 'true');
+        space.textContent = titleOf(slide);
+        nowTitle.appendChild(space);
+      });
+      nowTitle.classList.add('follows');
+    }
+
+    function announce(slide) {
+      if (nowLabel && slide.getAttribute('data-label')) { nowLabel.textContent = slide.getAttribute('data-label'); }
+      if (shownTitle && titleOf(slide)) { shownTitle.textContent = titleOf(slide); }
+      /* the date line is optional, and stays empty on a card with no date */
+      var line = home.querySelector('[data-now="date"]');
+      if (line) {
+        var iso = slide.getAttribute('data-date') || '';
+        var time = line.querySelector('time') || line.appendChild(document.createElement('time'));
+        time.textContent = dateText(iso);
+        if (iso) { time.setAttribute('datetime', iso); } else { time.removeAttribute('datetime'); }
+      }
+    }
+
+
+    /* ---- one player at a time ----
+       A page cannot see inside a platform's player, so it cannot tell when
+       play is pressed. It can tell which player the visitor last clicked
+       into. When that changes, the player clicked into before is swapped
+       for a fresh copy of itself, which stops it. Moving the carousel
+       changes nothing: a player keeps going until another one is clicked
+       into. */
+
+    var engaged = null;
+
+    setInterval(function () {
+      var frame = document.activeElement;
+      if (!frame || frame.tagName !== 'IFRAME' || frame === engaged || !list.contains(frame)) { return; }
+      if (engaged && engaged.parentNode) { engaged.parentNode.replaceChild(engaged.cloneNode(false), engaged); }
+      engaged = frame;
+    }, 400);
+
+
+    /* ---- carousel: manual only, no timers that move it ---- */
+
+    var current = 0;
+    var dots = [];
+    var previous = null;
+    var next = null;
+    var count = null;
+    var settling = -1;      /* the slide a press is still scrolling towards */
+    var settleTimer = 0;
+    var frameRequest = 0;
+
+    function show(index) {
+      current = index;
+      slides.forEach(function (slide, n) {
+        if (n === index) { slide.classList.add('is-on'); } else { slide.classList.remove('is-on'); }
+      });
+      dots.forEach(function (dot, n) {
+        if (n === index) { dot.setAttribute('aria-current', 'true'); } else { dot.removeAttribute('aria-current'); }
+      });
+      if (previous) { previous.disabled = (index === 0); }
+      if (next) { next.disabled = (index === slides.length - 1); }
+      if (count) { count.textContent = (index + 1) + ' / ' + slides.length; }
+      announce(slides[index]);
+    }
+
+    show(0);
+    if (slides.length < 2) { return; }   /* one slide: nothing to navigate */
+
+    function go(index, jump) {
+      index = Math.max(0, Math.min(slides.length - 1, index));
+      settling = index;
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(function () { settling = -1; }, 800);
+      var left = slides[index].offsetLeft - slides[0].offsetLeft;
+      var behavior = (jump || prefersReducedMotion()) ? 'auto' : 'smooth';
+      if (typeof list.scrollTo === 'function') {
+        list.scrollTo({ left: left, behavior: behavior });
+      } else {
+        list.scrollLeft = left;
+      }
+      show(index);
+    }
+
+    /* which slide the scroller is resting on, or passing */
+    function nearest() {
+      var furthest = list.scrollWidth - list.clientWidth;
+      if (furthest > 0 && list.scrollLeft >= furthest - 2) { return slides.length - 1; }
+      var best = 0;
+      var gap = Infinity;
+      slides.forEach(function (slide, n) {
+        var distance = Math.abs((slide.offsetLeft - slides[0].offsetLeft) - list.scrollLeft);
+        if (distance < gap) { gap = distance; best = n; }
+      });
+      return best;
+    }
+
+    function makeButton(parent, className, label, onClick) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = className;
+      button.setAttribute('aria-label', label);
+      button.addEventListener('click', onClick);
+      parent.appendChild(button);
+      return button;
+    }
+
+    var dotList = document.createElement('ol');
+    dotList.className = 'carousel-dots';
+    slides.forEach(function (slide, index) {
+      var item = document.createElement('li');
+      var name = nameOf(slide);
+      var dot = makeButton(item, 'carousel-dot', 'go to card ' + (index + 1) + ', ' + name, function () { go(index); });
+      HUE_PROPERTIES.forEach(function (property) {
+        var value = slide.style.getPropertyValue(property);
+        if (value) { dot.style.setProperty(property, value); }
+      });
+      var text = document.createElement('span');
+      text.textContent = name;
+      dot.appendChild(text);
+      dotList.appendChild(item);
+      dots.push(dot);
+    });
+    controls.appendChild(dotList);
+
+    count = document.createElement('span');
+    count.className = 'carousel-count';
+    count.setAttribute('aria-live', 'polite');
+    controls.appendChild(count);
+
+    previous = makeButton(controls, 'carousel-arrow', 'previous card', function () { go(current - 1); });
+    previous.appendChild(chevron('previous'));
+    next = makeButton(controls, 'carousel-arrow', 'next card', function () { go(current + 1); });
+    next.appendChild(chevron('next'));
+
+    list.addEventListener('scroll', function () {
+      if (frameRequest) { return; }
+      frameRequest = requestAnimationFrame(function () {
+        frameRequest = 0;
+        var best = nearest();
+        if (settling > -1) {
+          if (best === settling) { settling = -1; }
+          return;
+        }
+        if (best !== current) { show(best); }
+      });
+    }, { passive: true });
+
+    /* left and right arrow keys, while the keyboard is inside the carousel */
+    root.addEventListener('keydown', function (event) {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) { return; }
+      if (event.key === 'ArrowLeft') { event.preventDefault(); go(current - 1); }
+      if (event.key === 'ArrowRight') { event.preventDefault(); go(current + 1); }
+      /* Home and End, only from the scroller itself, so they still move the
+         page from anywhere else */
+      if (event.target !== list) { return; }
+      if (event.key === 'Home') { event.preventDefault(); go(0); }
+      if (event.key === 'End') { event.preventDefault(); go(slides.length - 1); }
+    });
+
+    /* keep the slide in view lined up when the width changes; phones also
+       fire resize as their toolbars slide away, which changes nothing here */
+    var lastWidth = list.clientWidth;
+    window.addEventListener('resize', function () {
+      if (list.clientWidth === lastWidth) { return; }
+      lastWidth = list.clientWidth;
+      go(current, true);
+    });
+
+    /* the scroller is a keyboard stop, so the arrow keys work from it */
+    list.setAttribute('tabindex', '0');
+    list.setAttribute('aria-label', 'players, ' + slides.length + ' cards');
+    root.setAttribute('role', 'group');
+    root.setAttribute('aria-roledescription', 'carousel');
+    root.setAttribute('aria-label', 'listening carousel');
+
+    controls.hidden = false;
+    show(0);
+  }
+
+  function start() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-carousel]'), setUpCarousel);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+})();
+  </script>
+</body>
+</html>

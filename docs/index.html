@@ -8,6 +8,7 @@
   <meta name="description" content="Official music website for MyFriendMatt: original music, DJ sets, and edits/remixes.">
   <link rel="canonical" href="https://myfriendmatt.music/">
 
+  <meta name="site-version" content="9">
   <meta name="theme-color" content="#000000">
   <meta name="color-scheme" content="dark">
 
@@ -29,10 +30,10 @@
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
 
-  <link rel="preconnect" href="https://open.spotify.com">
   <link rel="preload" href="assets/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
-  <script src="script.js" defer></script>
+  <link rel="stylesheet" href="carousel.css">
+  <script src="carousel.js" defer></script>
 
   <!-- Facts for search engines. Confirmed details only. -->
   <script type="application/ld+json">
@@ -77,6 +78,11 @@
         <ul>
           <li><a href="#music">music</a></li>
           <li><a href="#about">about</a></li>
+          <!-- PHOTOS AND VIDEOS leave the site, each in a new tab: photos
+               opens the Instagram profile, videos opens the YouTube
+               channel. -->
+          <li><a href="https://www.instagram.com/mattcheez" target="_blank" rel="noopener">photos</a></li>
+          <li><a href="https://www.youtube.com/@MyFriendMatt_music" target="_blank" rel="noopener">videos</a></li>
         </ul>
       </nav>
 
@@ -87,32 +93,109 @@
 
       <!-- ============================== MUSIC ============================== -->
       <section id="music" class="section" aria-labelledby="music-heading" tabindex="-1">
-        <h2 id="music-heading" class="section-heading">latest release</h2>
-        <h3 class="release-title">is the word</h3>
-        <p class="release-date"><time datetime="2026-09-18">September 18, 2026</time></p>
+        <!-- NOW SHOWING
+             These two lines name the card in view and change as the
+             carousel moves. They are written here for the first card.
+             script.js takes the rest from each card: data-label for the
+             small line, data-title for the large one. Without
+             script.js they stay as written.
+             To make the title large again, change its class to
+             "release-title large". -->
+        <h2 id="music-heading" class="section-heading" data-now="label">latest release</h2>
+        <h3 class="release-title" data-now="title">is the word</h3>
 
-        <!-- PLAYER CARDS
-             One <li class="card"> per player. With a single card there are no
-             arrows or dots; script.js adds them when a second card exists.
-             The first card's player is in the markup and loads straight away,
-             because it sits on the first screen. Any later card keeps its
-             player address in data-embed-src on its .frame, so it loads only
-             when the card is brought into view. Each card also carries a plain
-             link that works without the player. -->
+        <!-- OPTION release-date: OFF
+             The date under the title. Only "is the word" has a date on
+             file (data-date on its two cards), so on the other five cards
+             the line stays empty. To switch it on, move the line between
+             the two dashed rows out of this comment.
+             - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+        <p class="release-date" data-now="date"><time datetime="2026-09-18">September 18, 2026</time></p>
+             - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+        -->
+
+        <!-- PLAYER CARDS: native platform players, with direct links below each one.
+             The title and label above the carousel follow the selected card. -->
         <div class="players" data-carousel>
-          <ul class="cards">
-            <li class="card">
-              <p class="card-label">originals on Spotify</p>
-              <div class="frame" style="--frame-height: 352px">
-                <iframe
-                  title="Spotify player: is the word by MyFriendMatt"
-                  src="https://open.spotify.com/embed/track/1tAsrH8ebSwaXN8CHkWWRo"
-                  height="352" allowfullscreen
-                  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
-              </div>
-              <p class="card-link"><a href="https://open.spotify.com/track/1tAsrH8ebSwaXN8CHkWWRo">listen on Spotify</a></p>
-            </li>
-          </ul>
+          <ul class="slides">
+<li class="slide" data-date="2026-09-18" data-label="latest release" data-name="Spotify" data-title="is the word" style="--hue: #1ed760">
+<div class="slide-head">
+<p class="slide-source">Spotify</p>
+</div>
+<div class="stage">
+<iframe allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen="" height="152" referrerpolicy="strict-origin-when-cross-origin" src="https://open.spotify.com/embed/track/1tAsrH8ebSwaXN8CHkWWRo?theme=0" title="Spotify player"></iframe>
+</div>
+<div class="slide-foot">
+<a class="out" href="https://open.spotify.com/track/1tAsrH8ebSwaXN8CHkWWRo" rel="noopener" target="_blank"><span aria-hidden="true" class="glyph" style="--icon: url(assets/icons/spotify.png)"></span>open on Spotify</a>
+</div>
+</li>
+<li class="slide" data-date="2026-09-18" data-label="latest release" data-name="Apple Music" data-title="is the word" style="--hue: #fa243c; --rx: 20%; --ry: 86%">
+<div class="slide-head">
+<p class="slide-source">Apple Music</p>
+</div>
+<div class="stage">
+<iframe allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen="" height="175" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://embed.music.apple.com/us/album/is-the-word/6813538119?i=6813538124&amp;theme=dark" title="Apple Music player"></iframe>
+</div>
+<div class="slide-foot">
+<a class="out" href="https://music.apple.com/us/album/is-the-word/6813538119?i=6813538124" rel="noopener" target="_blank"><span aria-hidden="true" class="glyph" style="--icon: url(assets/icons/applemusic.png)"></span>open on Apple Music</a>
+</div>
+</li>
+<li class="slide" data-label="dj set" data-name="SoundCloud" data-title="14u14me.mix01_oct2025" style="--hue: #ff5500; --rx: 50%; --ry: 100%">
+<div class="slide-head">
+<p class="slide-source">SoundCloud</p>
+</div>
+<div class="stage">
+<iframe allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen="" height="166" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/myfriendmatt/4u4me01&amp;color=%23ff9233&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;show_user=true&amp;show_reposts=false&amp;show_teaser=false&amp;visual=true" title="SoundCloud player"></iframe>
+</div>
+<div class="slide-foot">
+<a class="out" href="https://soundcloud.com/myfriendmatt/4u4me01?in=myfriendmatt/sets/one-for-you-one-for-me-mixes" rel="noopener" target="_blank"><span aria-hidden="true" class="glyph" style="--icon: url(assets/icons/sndcloud.png)"></span>open on SoundCloud</a>
+</div>
+</li>
+<li class="slide" data-label="live dj set" data-name="Mixcloud" data-title="CLBEVL (Club Evil 2025 09.13 Live Mix)" style="--hue: #5000ff; --on-hue: #ffffff; --visible-hue: #9b80ff; --rx: 80%; --ry: 16%">
+<div class="slide-head">
+<p class="slide-source">Mixcloud</p>
+</div>
+<div class="stage">
+<iframe allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen="" height="120" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://www.mixcloud.com/widget/iframe/?hide_cover=1&amp;feed=%2Fmyfriendmatt%2Fclbevl-mix-live-2025-0913%2F" title="Mixcloud player"></iframe>
+</div>
+<div class="slide-foot">
+<a class="out" href="https://www.mixcloud.com/myfriendmatt/clbevl-mix-live-2025-0913/" rel="noopener" target="_blank"><span aria-hidden="true" class="glyph" style="--icon: url(assets/icons/mixcloud.png)"></span>open on Mixcloud</a>
+</div>
+</li>
+<li class="slide" data-label="remix" data-name="YouTube" data-title="Samurai Jack remix" style="--hue: #ff0033; --rx: 30%; --ry: 10%">
+<div class="slide-head">
+<p class="slide-source">YouTube</p>
+</div>
+<div class="stage">
+<iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen="" height="208" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/NCstQJCqYr0?autoplay=0" title="YouTube player"></iframe>
+</div>
+<div class="slide-foot">
+<a class="out" href="https://youtu.be/NCstQJCqYr0" rel="noopener" target="_blank"><span aria-hidden="true" class="glyph" style="--icon: url(assets/icons/youtube.png)"></span>open on YouTube</a>
+</div>
+</li>
+<li class="slide" data-label="official release" data-name="YouTube Music" data-title="firebb" style="--hue: #ff0033; --rx: 88%; --ry: 70%">
+<div class="slide-head">
+<p class="slide-source">YouTube Music</p>
+</div>
+<div class="stage">
+<iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen="" height="208" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/ftLulnV5TnA?autoplay=0" title="YouTube Music player (YouTube)"></iframe>
+</div>
+<div class="slide-foot">
+<a class="out" href="https://music.youtube.com/watch?v=ftLulnV5TnA" rel="noopener" target="_blank"><span aria-hidden="true" class="glyph" style="--icon: url(assets/icons/youtube.png)"></span>open on YouTube Music</a>
+</div>
+</li>
+<li class="slide" data-label="featured track" data-name="Bandcamp" data-title="Hold Me Controller" style="--hue: #629aa9; --rx: 14%; --ry: 90%">
+<div class="slide-head">
+<p class="slide-source">Bandcamp</p>
+</div>
+<div class="stage">
+<iframe allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen="" height="120" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://bandcamp.com/EmbeddedPlayer/track=1557015491/size=large/bgcol=333333/linkcol=ffffff/tracklist=false/artwork=small/transparent=true/" title="Bandcamp player"></iframe>
+</div>
+<div class="slide-foot">
+<a class="out" href="https://myfriendmatt.bandcamp.com/track/hold-me-controller-myfriendmatt" rel="noopener" target="_blank"><span aria-hidden="true" class="glyph" style="--icon: url(assets/icons/bandcamp.png)"></span>open on Bandcamp</a>
+</div>
+</li>
+</ul>
           <div class="carousel-controls" hidden></div>
         </div>
 
@@ -123,22 +206,34 @@
       <!-- ============================== ABOUT ============================== -->
       <section id="about" class="section" aria-labelledby="about-heading" tabindex="-1">
         <h2 id="about-heading" class="section-heading">about</h2>
-        <p class="prose">hi, i'm matt. i enjoy experimenting with different sounds, finding little things that inspire me and seeing where they go. a big part of my enjoyment comes from discovering music and being able to share it with others, whether it's something i've made or something i've found along the way.</p>
+        <p class="prose">hi, i&rsquo;m matt. i enjoy experimenting with different sounds, finding little things that inspire me and seeing where they go. i also love discovering music and sharing it with others, whether it&rsquo;s something i&rsquo;ve made or something i&rsquo;ve found along the way.</p>
       </section>
-
-      <!-- CONTACT: added here, with its navigation link, once the public
-           email address is confirmed. -->
 
     </main>
 
     <!-- ============================== FOOTER ============================== -->
     <footer class="site-footer">
+      <!-- FOOTER LINE
+           In this order: copyright, StratoSonic, the contact address, the
+           social icons. The contact address is set small on purpose.
+           Social icons are files in assets/icons/, painted in the page's
+           text colour, with the platform's name as the tooltip and for
+           screen readers.
+           The Instagram icon opens the profile and the YouTube icon the
+           channel, each in a new tab.
+           TikTok comes later: copy the YouTube line and change the name,
+           the icon file and the address. -->
       <ul class="footer-credits">
         <li>&copy; 2026 MyFriendMatt</li>
-        <li class="footer-label">StratoSonic</li>
-        <li><a href="https://mattmazz.com/">mattmazz.com</a></li>
+        <li><a href="https://soundbetter.com/profiles/8907-stratosonic" target="_blank" rel="noopener">StratoSonic</a></li>
+        <li><a class="footer-email" href="mailto:myfriendmatt.music@gmail.com">myfriendmatt.music@gmail.com</a></li>
+        <li>
+          <ul class="icon-links socials" aria-label="social media">
+            <li><a href="https://www.instagram.com/mattcheez" target="_blank" rel="noopener" title="Instagram"><span class="glyph" style="--icon: url(assets/icons/instagram.png)" aria-hidden="true"></span><span class="visually-hidden">Instagram</span></a></li>
+            <li><a href="https://www.youtube.com/@MyFriendMatt_music" target="_blank" rel="noopener" title="YouTube"><span class="glyph" style="--icon: url(assets/icons/youtube.png)" aria-hidden="true"></span><span class="visually-hidden">YouTube</span></a></li>
+          </ul>
+        </li>
       </ul>
-      <p class="footer-note">this site sets no cookies and runs no analytics. embedded players load from the platforms named on them, under those platforms&rsquo; own privacy practices.</p>
     </footer>
 
   </div>

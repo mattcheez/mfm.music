@@ -1,9 +1,9 @@
 /* ==========================================================================
    MyFriendMatt - styles
-   Plain CSS, no build step. All content lives in index.html.
+   Plain CSS, no build step. All content lives in index.html; carousel styles live in carousel.css.
    Sections: 1 tokens  2 fonts  3 base  4 header  5 sections  6 players
-             7 category links  8 contact  9 footer  10 hover
-             11 reduced motion  12 more contrast  13 forced colours
+             7 category links  8 icon links  9 contact  10 footer  11 hover
+             12 reduced motion  13 more contrast  14 forced colours
    ========================================================================== */
 
 
@@ -18,7 +18,7 @@
   --amber: #e2a24a;   /* focus, hover, selected dot */
   --smoke: #7d7464;   /* idle dots, disabled arrows */
   --umber: #2c2620;   /* hairlines */
-  --panel: #15120e;   /* placeholder behind a player while it loads */
+  --panel: #15120e;   /* player container background */
 
   --font: "Space Grotesk", "Space Grotesk Fallback Arial", "Space Grotesk Fallback Roboto",
           "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -119,7 +119,7 @@ a {
 
 a:focus-visible,
 button:focus-visible,
-.cards:focus-visible {
+.slides:focus-visible {
   outline: 2px solid var(--amber);
   outline-offset: 3px;
 }
@@ -151,6 +151,17 @@ button:focus-visible,
 
 .skip-link:focus {
   transform: none;
+}
+
+/* text that is read out by screen readers and not shown */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
 
 
@@ -198,6 +209,17 @@ button:focus-visible,
 }
 
 
+@media (min-width: 51rem) {
+  .site-header {
+    column-gap: 1rem;
+  }
+
+  .site-nav ul {
+    column-gap: 1rem;
+  }
+}
+
+
 /* 5. Sections ------------------------------------------------------------- */
 
 .section {
@@ -217,168 +239,70 @@ button:focus-visible,
   line-height: 1.4;
 }
 
+/* The title above the carousel names the card in view. It is sized so the
+   longest title on the cards fits a phone without splitting a word. */
 .release-title {
-  font-size: clamp(2.25rem, 8vw, 3.5rem);
+  font-size: clamp(1.25rem, 4.2vw, 1.75rem);
   font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   text-wrap: balance;
+  /* only a single word wider than the whole line may break */
+  overflow-wrap: anywhere;
 }
 
+/* the size the title had while it was fixed to one release */
+.release-title.large {
+  font-size: clamp(2.25rem, 8vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+/* script.js lays every card's title in the same spot, unseen, under the
+   one on show. The heading is then as tall as the tallest title at any
+   width, and nothing below it moves when the title changes. */
+.release-title.follows {
+  display: grid;
+}
+
+.release-title.follows > span {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.title-space {
+  visibility: hidden;
+}
+
+/* the line keeps its height on cards that have no date */
 .release-date {
+  min-height: 1.5em;
   margin-top: 0.5rem;
   color: var(--dust);
   font-size: 1rem;
 }
 
+/* The about text runs the full width of the page with both edges straight.
+   Words are never split, so on a narrow screen some gaps between words
+   grow. */
 .prose {
-  max-width: 34rem;
-  font-size: clamp(1.25rem, 3.4vw, 1.5rem);
-  line-height: 1.4;
+  font-size: clamp(1.125rem, 3vw, 1.3125rem);
+  line-height: 1.45;
+  text-align: justify;
+  -webkit-hyphens: none;
+  hyphens: none;
+  overflow-wrap: normal;
+}
+
+/* the other choice: class="prose left" keeps the left edge straight and
+   lets the right edge fall where the words end */
+.prose.left {
+  text-align: start;
   text-wrap: pretty;
 }
 
 
-/* 6. Players -------------------------------------------------------------- */
-
-.players {
-  margin-top: 1.5rem;
-}
-
-/* The list is the horizontal scroller. With one card nothing overflows. */
-.cards {
-  position: relative;
-  display: flex;
-  column-gap: 1rem;
-  align-items: flex-start;
-  /* the padding keeps focus rings from being clipped by the scroller;
-     the negative margin puts the cards back on the page edge */
-  margin: -0.375rem;
-  padding: 0.375rem;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-padding-inline: 0.375rem;
-  scroll-snap-type: x mandatory;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-}
-
-.cards::-webkit-scrollbar {
-  display: none;
-}
-
-.card {
-  flex: 1 0 88%;
-  min-width: 0;
-  scroll-snap-align: start;
-}
-
-.card-label {
-  margin-bottom: 0.5rem;
-  color: var(--dust);
-  font-size: 0.875rem;
-}
-
-/* a lone card needs no caption: the heading above already names it */
-.card:only-child .card-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-}
-
-/* the frame reserves the player's height before it loads */
-.frame {
-  width: 100%;
-  height: var(--frame-height, 352px);
-  overflow: hidden;
-  border-radius: 12px;
-  background-color: var(--panel);
-}
-
-.frame iframe {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-
-.card-link {
-  margin-top: 0.75rem;
-  font-size: 1rem;
-}
-
-.card-link a {
-  display: inline-block;
-  padding: 0.375rem 0;
-}
-
-/* arrows and dots: script.js fills this in when there are two or more cards */
-.carousel-controls {
-  display: flex;
-  align-items: center;
-  margin: 0.5rem 0 0 -0.75rem;
-}
-
-.carousel-controls[hidden] {
-  display: none;
-}
-
-.carousel-controls button {
-  -webkit-appearance: none;
-  appearance: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--bone);
-  font: inherit;
-  cursor: pointer;
-}
-
-.carousel-arrow {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  transition: color var(--ease);
-}
-
-.carousel-arrow:disabled {
-  color: var(--smoke);
-  cursor: default;
-}
-
-.carousel-arrow svg {
-  display: block;
-  width: 1.125rem;
-  height: 1.125rem;
-}
-
-.carousel-dot {
-  display: grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 2.75rem;
-}
-
-.carousel-dot::before {
-  content: "";
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background-color: var(--smoke);
-  transition: background-color var(--ease);
-}
-
-.carousel-dot[aria-current="true"]::before {
-  background-color: var(--amber);
-}
-
+/* 6. Players — see carousel.css */
 
 /* 7. Category links ------------------------------------------------------- */
 
@@ -442,7 +366,73 @@ button:focus-visible,
 }
 
 
-/* 8. Contact -------------------------------------------------------------- */
+/* 8. Icon links -----------------------------------------------------------
+   The social links in the footer, and the icon on each card's open link.
+   Each icon is a file in assets/icons/, named on its link in index.html as
+   --icon, and painted in the link's own colour. So an icon follows the
+   palette, and the hover colour, the way text does. */
+
+.icon-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  /* every icon sits in a 2.75rem target for fingers */
+  margin: 0;
+}
+
+.icon-links a {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  color: var(--bone);
+  text-decoration: none;
+  transition: color var(--ease), border-color var(--ease);
+}
+
+.glyph {
+  display: block;
+  width: 1.375rem;
+  height: 1.375rem;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+/* a link with no address yet: dimmed, and it does nothing */
+.icon-links a:not([href]),
+.site-nav a:not([href]) {
+  color: var(--smoke);
+  text-decoration: none;
+}
+
+/* a browser that cannot paint an icon from a file shows the names */
+@supports not ((mask-image: none) or (-webkit-mask-image: none)) {
+  .icon-links a {
+    width: auto;
+    padding: 0 0.5rem;
+    border-radius: 0;
+    text-decoration: underline;
+  }
+
+  .glyph {
+    display: none;
+  }
+
+  .icon-links .visually-hidden {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+  }
+}
+
+
+/* 9. Contact -------------------------------------------------------------- */
 
 .contact-line {
   color: var(--dust);
@@ -458,7 +448,7 @@ button:focus-visible,
 }
 
 
-/* 9. Footer --------------------------------------------------------------- */
+/* 10. Footer -------------------------------------------------------------- */
 
 .site-footer {
   margin-top: var(--gap-section);
@@ -471,28 +461,33 @@ button:focus-visible,
   display: flex;
   flex-wrap: wrap;
   column-gap: 1.5rem;
-  row-gap: 0.25rem;
-  align-items: baseline;
+  row-gap: 0;
+  align-items: center;
 }
 
-.footer-credits a {
-  display: inline-block;
-  padding: 0.25rem 0;
+.footer-credits > li > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+/* the contact address: small, as the owner asked. The height above keeps
+   it easy to press. */
+.footer-email {
+  font-size: 0.75rem;
+}
+
+/* the icons sit close after the address */
+.site-footer .socials {
+  margin-left: -0.75rem;
 }
 
 .footer-label {
   color: var(--dust);
 }
 
-.footer-note {
-  max-width: 34rem;
-  margin-top: 0.75rem;
-  color: var(--dust);
-  text-wrap: pretty;
-}
 
-
-/* 10. Hover ---------------------------------------------------------------
+/* 11. Hover ---------------------------------------------------------------
    Only for devices that really hover, so nothing stays lit after a tap. */
 
 @media (hover: hover) {
@@ -510,8 +505,14 @@ button:focus-visible,
   }
 
   .carousel-arrow:hover:not(:disabled) {
+    border-color: var(--amber);
     color: var(--amber);
   }
+
+  .carousel-dot:hover:not([aria-current="true"]) {
+    color: var(--bone);
+  }
+
 
   .categories a:hover {
     color: var(--amber);
@@ -523,7 +524,7 @@ button:focus-visible,
 }
 
 
-/* 11. Reduced motion ------------------------------------------------------ */
+/* 12. Reduced motion ------------------------------------------------------ */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -537,7 +538,7 @@ button:focus-visible,
 }
 
 
-/* 12. More contrast -------------------------------------------------------
+/* 13. More contrast -------------------------------------------------------
    For visitors whose system asks for stronger contrast. */
 
 @media (prefers-contrast: more) {
@@ -549,23 +550,38 @@ button:focus-visible,
 }
 
 
-/* 13. Forced colours ------------------------------------------------------
+/* 14. Forced colours ------------------------------------------------------
    Windows contrast themes strip background colours, which is what the dots
-   are drawn with. Draw them with borders there instead. */
+   are drawn with. Draw them with borders there
+   instead. */
 
 @media (forced-colors: active) {
+  .slide-source::before,
   .carousel-dot::before {
     width: 0;
     height: 0;
     border: 0.25rem solid ButtonText;
     background: none;
+    box-shadow: none;
   }
 
+  .carousel-dot[aria-current="true"],
   .carousel-dot[aria-current="true"]::before {
     border-color: Highlight;
   }
 
-  .frame {
-    border: 1px solid CanvasText;
+  .stage {
+    border-block: 1px solid CanvasText;
+  }
+
+  /* the icons are painted with a background colour too; keep it, in the
+     theme's own link colour */
+  .glyph {
+    forced-color-adjust: none;
+    background-color: LinkText;
+  }
+
+  .icon-links a:not([href]) .glyph {
+    background-color: GrayText;
   }
 }

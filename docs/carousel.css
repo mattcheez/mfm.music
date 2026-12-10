@@ -1,0 +1,297 @@
+/* MyFriendMatt — listening carousel, v9 */
+/* 6. Players --------------------------------------------------------------
+   The listening carousel. Each card is a platform's own embedded player in
+   this site's wrapper. Each slide sets its platform colour, --hue, in
+   index.html. */
+
+.players {
+  margin-top: 1.5rem;
+}
+
+/* The list is the horizontal scroller. With one slide nothing overflows. */
+.slides {
+  position: relative;
+  display: flex;
+  column-gap: 1rem;
+  /* the padding keeps focus rings from being clipped by the scroller;
+     the negative margin puts the slides back on the page edge */
+  margin: -0.375rem;
+  padding: 0.375rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-padding-inline: 0.375rem;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.slides::-webkit-scrollbar {
+  display: none;
+}
+
+.slide {
+  display: flex;
+  flex: 1 0 88%;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--umber);
+  border-radius: 12px;
+  background-color: var(--panel);
+  scroll-snap-align: start;
+  transition: opacity 250ms ease-out;
+}
+
+/* once script.js is running, the slides out of view sit back a little */
+[data-carousel="ready"] .slide:not(.is-on) {
+  opacity: 0.72;
+}
+
+.slide-head {
+  padding: 1rem 1.25rem 0.875rem;
+}
+
+.slide-source {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.slide-source::before {
+  content: "";
+  flex: none;
+  width: 0.5625rem;
+  height: 0.5625rem;
+  border-radius: 50%;
+  background-color: var(--visible-hue, var(--hue));
+}
+
+/* The stage is the same height on every card, whatever the height of the
+   platform's player, so the cards are one size. The player runs the full
+   width and sits in the middle, on the card's tint. */
+.stage {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 13rem;
+  overflow: hidden;
+  background-color: var(--panel);
+  /* the tint; browsers without color-mix keep the plain panel */
+  background-image: linear-gradient(145deg, color-mix(in srgb, var(--hue) 36%, #080808), var(--panel) 85%);
+}
+
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-radial-gradient(circle at var(--rx, 78%) var(--ry, 84%), transparent 0 15px, var(--hue) 15px 16px);
+  opacity: 0.19;
+  pointer-events: none;
+}
+
+.stage iframe {
+  display: block;
+  flex: none;
+  width: 100%;
+  border: 0;
+  /* the players are light pages inside this dark one; saying so lets their
+     see-through edges stay see-through instead of being filled with white */
+  color-scheme: light;
+}
+
+.slide-foot {
+  display: flex;
+  padding: 0.75rem 1.25rem 0.875rem;
+  font-size: 0.875rem;
+}
+
+/* the way out to the platform: its icon, then the words, as one link */
+.out {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+  padding: 0.375rem 0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.out .glyph {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* dots, count and arrows: script.js fills this in when there are two or
+   more slides */
+.carousel-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.carousel-controls[hidden] {
+  display: none;
+}
+
+.carousel-controls button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.carousel-dots {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* one per slide: the platform's name beside a dot in its colour */
+.carousel-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.25rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--smoke);
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--dust);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color var(--ease);
+}
+
+.carousel-dot::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--visible-hue, var(--hue));
+}
+
+.carousel-dot[aria-current="true"] {
+  border-color: var(--hue);
+  background-color: var(--hue);
+  color: var(--on-hue, #000000);
+}
+
+.carousel-dot[aria-current="true"]::before {
+  background-color: var(--on-hue, #000000);
+}
+
+.carousel-count {
+  color: var(--dust);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.carousel-arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--smoke);
+  border-radius: 50%;
+  background-color: var(--panel);
+  color: var(--bone);
+  transition: color var(--ease), border-color var(--ease);
+}
+
+.carousel-arrow:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.carousel-arrow svg {
+  display: block;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* Below the full page width there is no room for the names, so each dot
+   is the coloured dot alone, and the one in view wears a ring. The names
+   stay for screen readers. */
+@media (max-width: 50.9375rem) {
+  .carousel-dots {
+    flex-wrap: nowrap;
+    gap: 0;
+    margin-left: -0.5rem;
+  }
+
+  .carousel-dot,
+  .carousel-dot[aria-current="true"] {
+    justify-content: center;
+    width: 1.5rem;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+  }
+
+  .carousel-dot span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .carousel-dot[aria-current="true"]::before {
+    background-color: var(--visible-hue, var(--hue));
+    box-shadow: 0 0 0 2px var(--black), 0 0 0 3.5px var(--bone);
+  }
+}
+
+/* With seven cards the names no longer fit on one row. From the full page
+   width up, only the card in view keeps its name; the others are their
+   coloured dots. The names stay for screen readers. */
+@media (min-width: 51rem) {
+  .carousel-dots {
+    flex-wrap: nowrap;
+    gap: 0.125rem;
+  }
+
+  .carousel-dot:not([aria-current="true"]) {
+    justify-content: center;
+    width: 1.75rem;
+    padding: 0;
+    border-color: transparent;
+  }
+
+  .carousel-dot:not([aria-current="true"]) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+
+
